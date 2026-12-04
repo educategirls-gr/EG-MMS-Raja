@@ -6763,6 +6763,20 @@ function getReportData() {
       }
     });
     meetings.forEach(function(m) { m.department = deptOf[(m.meetingId || '').toString().trim()] || ''; });
+    // The Postponed tab has no meeting type and no official's block. The plan
+    // row has both, and the Overview counts types and scopes blocks from it,
+    // so a postponed meeting takes them from there (4 Dec 2026).
+    var planOf = {}, planRows = sheetRows_(MEETINGS_SHEET) || [];
+    for (var pr = 1; pr < planRows.length; pr++) {
+      var pid = (planRows[pr][0] || '').toString().trim();
+      if (pid && !planOf[pid]) planOf[pid] = planRows[pr];
+    }
+    meetings.forEach(function(m) {
+      var pRow = planOf[(m.meetingId || '').toString().trim()];
+      if (!pRow || m.status !== 'Postponed') return;
+      if (!m.meetingType)      m.meetingType      = (pRow[8] || '').toString();
+      if (!m.stakeholderBlock) m.stakeholderBlock = (pRow[COL_PLAN_SKBLOCK - 1] || '').toString();
+    });
     // Every meeting under its district's official name, rows written before included.
     meetings.forEach(function(m) { m.district = officialDistrict_(m.district); });
 
@@ -7045,6 +7059,17 @@ function getDashboardStats(email, allDistricts, activeDistrict, scope) {
     var purpMap = {};
     var deptMap = {}, deptNone = 0;   // department → {total,conducted}; meetings without one
     var monthMap= {};   // "MMM YYYY" → conducted count
+    // A meeting is counted in the month it was held (4 Dec 2026). The plan row
+    // keeps the date it was planned for, so one planned for 30 Nov and held on
+    // 2 Dec was shown under November, and the Overview's month bar did not
+    // match the meetings listed when it is opened. The conducted row's date is
+    // used when there is one (the later row when there are two, as in
+    // getReportData); a plan row without one keeps its own date.
+    var heldMonth = {}, heldRows = sheetRows_(CONDUCTED_SHEET) || [];
+    for (var hm = 1; hm < heldRows.length; hm++) {
+      var hId = (heldRows[hm][0] || '').toString().trim(), hDate = fmtDateVal(heldRows[hm][13]).split(' ');
+      if (hId && hDate.length === 3) heldMonth[hId] = hDate[1] + ' ' + hDate[2];
+    }
 
     for (var i = 1; i < planData.length; i++) {
       var row    = planData[i];
@@ -7078,7 +7103,9 @@ function getDashboardStats(email, allDistricts, activeDistrict, scope) {
         if (status === 'conducted') deptMap[dept].conducted++;
       } else deptNone++;
 
-      if (status === 'conducted' && dateV) {
+      var held = status === 'conducted' ? heldMonth[(row[0] || '').toString().trim()] : '';
+      if (held) monthMap[held] = (monthMap[held] || 0) + 1;
+      else if (status === 'conducted' && dateV) {
         var d = new Date(dateV);
         if (!isNaN(d)) {
           var mk = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getFullYear();
