@@ -1,15 +1,19 @@
 // Builds the website pages from their single sources. Run after ANY edit to
-// docs/report.html or to anything in web/dashboard/:
+// anything in web/:
 //   node build-pages.js
 //
-// 1. docs/dashboard.html from web/dashboard/ (page.html, style.css, js/*.js).
-//    Edit web/dashboard/, never docs/dashboard.html: see scripts/dashboard-build.js.
+// 1. docs/dashboard.html from web/dashboard/ and docs/report.html from
+//    web/report/ (page.html, style.css, js/*.js). Edit web/, never these two
+//    pages in docs/: see scripts/page-build.js.
 // 2. districtreports.html, teamperformance.html, stakeholders.html from
 //    docs/report.html.
 const fs = require('fs');
+const pageBuild = require('./scripts/page-build');
 
-const dash = require('./scripts/dashboard-build').build();
-console.log('✅ Built docs/dashboard.html  (from web/dashboard, ' + dash.files.length + ' files)');
+['dashboard', 'report'].forEach(function(name) {
+  const r = pageBuild.build(name);
+  console.log('✅ Built docs/' + name + '.html  (from web/' + name + ', ' + r.files.length + ' files)');
+});
 
 const SRC = 'docs/report.html';
 const src = fs.readFileSync(SRC, 'utf8');

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-state-title="{APP} | {STATE} Analytics Portal">GEMS | State Analytics Portal</title>
+  <script src="state.js"></script>
+  <script>
+    // Opened inside the officer app (dashboard.html) as report.html?embed=1:
+    // the app's menu does the navigating, so the portal's own menu is hidden.
+    if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.className += ' embed';
+  </script>
+  <link rel="icon" type="image/png" href="eg-logo.png">
+  <style>
+<!-- @include style.css -->
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <img src="eg-logo.png" onerror="this.style.display='none'" alt="EG">
+    <div class="org">Educate Girls</div>
+    <div class="sub"><span class="app-short">GEMS</span> – <span class="app-name">Government Engagement Management System</span></div>
+    <div class="badge"><span class="state-name">State</span> Analytics Portal</div>
+  </div>
+  <div class="sidebar-nav">
+    <a class="nav-item" id="nav-home" href="dashboard.html" style="text-decoration:none;">
+      <span style="font-size:17px;">🏠</span><span id="nav-home-txt">Back to Dashboard</span>
+    </a>
+    <div class="nav-section">Analytics</div>
+    <a class="nav-item" id="nav-overview" href="report.html" style="text-decoration:none;">
+      <span style="font-size:17px;">📊</span><span>Overview</span>
+    </a>
+    <a class="nav-item" id="nav-reports" href="districtreports.html" style="text-decoration:none;">
+      <span style="font-size:17px;">🏢</span><span>District Reports</span>
+    </a>
+    <a class="nav-item" id="nav-perf" href="teamperformance.html" style="text-decoration:none;">
+      <span style="font-size:17px;">👥</span><span>Team Performance</span>
+    </a>
+    <a class="nav-item" id="nav-rel" href="stakeholders.html" style="text-decoration:none;">
+      <span style="font-size:17px;">🤝</span><span>Stakeholders</span>
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <span class="app-short">GEMS</span> – <span class="app-name">Government Engagement Management System</span>, <span class="state-name"></span><br>Powered by Google Workspace
+    <br><span style="opacity:.7;">Version 1.23 &middot; 7 Dec 2026</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════ MAIN ══════════════════════════ -->
+<div class="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <img src="eg-logo.png"
+           style="height:24px;filter:brightness(0) invert(1);opacity:0.9;" onerror="this.style.display='none'" alt="EG">
+    </div>
+    <div class="topbar-center">
+      <div class="tb-title" id="topbar-title">Dashboard</div>
+      <div class="tb-sub"   id="topbar-sub"><span class="state-name"></span>: organisation-wide meeting summary</div>
+    </div>
+    <div class="topbar-right">
+      <span id="scope-note" style="display:none;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#fff;background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;"></span>
+      <span id="snap-note" style="display:none;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#fff;background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:20px;white-space:nowrap;"></span>
+      <span class="tb-badge">📅 <span id="top-date"></span></span>
+      <button class="btn-refresh" onclick="refreshData()">&#x21BA;<span class="btn-refresh-txt"> Refresh</span></button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content-area">
+
+    <!-- ══════════ VIEW: DASHBOARD (Overview) ══════════ -->
+    <div id="view-overview" class="view active">
+
+      <div id="ov-loading" class="loading-box">
+        <div class="spinner"></div>
+        <div style="font-size:13px;color:#9CA3AF;">Loading analytics data…</div>
+      </div>
+
+      <div id="ov-content" style="display:none;">
+
+        <div class="dd-hint">&#128073; Tap any number, bar or row to see the meetings behind it.</div>
+        <!-- KPI Row 1: Core Metrics -->
+        <div class="section-label">Core Metrics</div>
+        <div class="kpi-grid" id="ov-kpi" style="margin-bottom:16px;"></div>
+
+        <!-- KPI Row 2: Insights -->
+        <div class="section-label">Key Insights</div>
+        <div class="insight-grid" id="ov-insights" style="margin-bottom:20px;"></div>
+
+        <!-- The only place on this portal that answers "compared with when?" -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">Conducted By Month<span class="card-title-line"></span></div>
+          <div id="ov-trend"></div>
+        </div>
+
+        <!-- What came out of the meetings, not just how many were held -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">Meeting Outcomes <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(reported by the officer)</span><span class="card-title-line"></span></div>
+          <div id="ov-outcomes"></div>
+        </div>
+
+        <!-- Meeting Types (moved above District Performance) -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">Meeting Types<span class="card-title-line"></span></div>
+          <div id="ov-types" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+        </div>
+
+        <!-- District Performance + Meetings by Purpose (top 5 each) -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">District Performance <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(Top 5)</span><span class="card-title-line"></span></div>
+            <div id="ov-dist-rank"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Meetings by Purpose <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(Top 5)</span><span class="card-title-line"></span></div>
+            <div id="ov-purposes"></div>
+          </div>
+        </div>
+
+        <!-- The same post sits in several departments, so this is the office-level view -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">Meetings by Department<span class="card-title-line"></span></div>
+          <div id="ov-depts" style="overflow-x:auto;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Recently Conducted Meetings<span class="card-title-line"></span></div>
+          <div id="ov-recent" style="overflow-x:auto;"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════ VIEW: DISTRICT REPORTS ══════════ -->
+    <div id="view-reports" class="view">
+
+      <!-- District + Month selector -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Select District, Block &amp; Month<span class="card-title-line"></span></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div id="rp-district-sel" class="ds-box"></div>
+          <select id="rp-block-sel" class="rp-sel" onchange="onReportBlockChange()">
+            <option value="">All Blocks</option>
+          </select>
+          <select id="rp-month-sel" class="rp-sel" onchange="applyReportFilters()">
+            <option value="">All Months</option>
+          </select>
+          <select id="rp-dept-sel" class="rp-sel" onchange="applyReportFilters()">
+            <option value="">All Departments</option>
+          </select>
+          <div id="rp-sel-loading" style="display:none;color:#9CA3AF;font-size:13px;font-weight:600;">
+            <span class="spinner" style="width:18px;height:18px;border-width:2px;vertical-align:middle;margin-right:6px;"></span>Loading…
+          </div>
+          <div id="rp-month-count" style="display:none;font-size:12px;color:#6B7280;background:#F3F4F6;padding:6px 12px;border-radius:8px;font-weight:600;"></div>
+          <button id="rp-download-btn" onclick="downloadReport()" style="margin-left:auto;background:var(--eg-orange);color:#fff;border:none;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;display:none;align-items:center;gap:7px;transition:background .15s;white-space:nowrap;" onmouseover="this.style.background='var(--eg-dark)'" onmouseout="this.style.background='var(--eg-orange)'">
+            &#11015;&#65039; Download Report
+          </button>
+        </div>
+      </div>
+
+      <!-- District detail (shown after selection) -->
+      <div id="rp-detail" style="display:none;">
+
+        <!-- District KPI row -->
+        <div class="section-label" id="rp-dist-label"></div>
+        <div class="dd-hint">&#128073; Tap any number to see the meetings behind it.</div>
+        <div id="rp-kpi" class="kpi-grid" style="margin-bottom:18px;"></div>
+
+        <!-- Block-wise breakdown (shown when a district is selected, all blocks) -->
+        <div class="card" id="rp-byblock-card" style="margin-bottom:18px;display:none;">
+          <div class="card-title">Block-wise Meeting Breakdown <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(tap a block to filter the page, or a number to see its meetings)</span><span class="card-title-line"></span></div>
+          <div id="rp-byblock" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;"></div>
+        </div>
+
+        <!-- Department-wise breakdown: every meeting in the selection, by the official's department -->
+        <div class="card" id="rp-bydept-card" style="margin-bottom:18px;display:none;">
+          <div class="card-title">Department-wise Meeting Breakdown <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(tap a department to filter the page, or a number to see its meetings)</span><span class="card-title-line"></span></div>
+          <div id="rp-bydept" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;"></div>
+        </div>
+
+        <!-- Post-wise breakdown -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title">Post-wise Meeting Breakdown<span class="card-title-line"></span></div>
+          <div id="rp-bypost" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;"></div>
+        </div>
+
+        <!-- Full detail table -->
+        <div class="card">
+          <div class="card-title">All Conducted Meetings<span class="card-title-line"></span></div>
+          <div id="rp-table" style="overflow-x:auto;"></div>
+        </div>
+
+      </div>
+
+      <!-- Placeholder -->
+      <div id="rp-placeholder" style="text-align:center;padding:80px 0;color:#C4C4C4;">
+          <div style="font-size:16px;font-weight:700;color:#9CA3AF;">Select a district above</div>
+        <div style="font-size:13px;color:#C4C4C4;margin-top:6px;">to view detailed meeting analytics</div>
+      </div>
+
+    </div>
+
+    <!-- ══════════ VIEW: TEAM PERFORMANCE ══════════ -->
+    <div id="view-perf" class="view">
+      <!-- Filters -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Filter - Who Did How Many Meetings<span class="card-title-line"></span></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div id="pf-district" class="ds-box"></div>
+          <select id="pf-month" class="rp-sel" onchange="renderPerf()"><option value="">All Months</option></select>
+          <select id="pf-status" class="rp-sel" onchange="renderPerf()">
+            <option value="Conducted">Conducted</option>
+            <option value="">All Statuses</option>
+            <option value="Planned">Planned</option>
+            <option value="Postponed">Postponed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <div id="pf-count" style="font-size:12px;color:#6B7280;background:#F3F4F6;padding:6px 12px;border-radius:8px;font-weight:600;"></div>
+        </div>
+      </div>
+
+      <div id="pf-kpi" class="kpi-grid" style="margin-bottom:18px;"></div>
+
+      <div class="section-label" id="pf-label"></div>
+      <div class="dd-hint">&#128073; Tap any number or row to see the meetings behind it.</div>
+
+      <!-- By Designation summary (designation → meetings) - click a row for details -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">By Designation<span class="card-title-line"></span></div>
+        <div id="pf-desigsummary" style="overflow-x:auto;"></div>
+        <div id="pf-desigdetail" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Profile Coverage - people in a profile vs entries done -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Profile Coverage<span class="card-title-line"></span></div>
+        <div id="pf-coverage" style="overflow-x:auto;"></div>
+      </div>
+
+      <!-- By person (who did how many) - shown only when a district is selected -->
+      <div class="card" id="pf-byperson-card" style="margin-bottom:18px;display:none;">
+        <div class="card-title">By Person<span class="card-title-line"></span></div>
+        <div id="pf-byperson" style="overflow-x:auto;"></div>
+      </div>
+
+      <!-- Inactive team members - shown only when a district is selected -->
+      <div class="card" id="pf-inactive-card" style="display:none;">
+        <div class="card-title">Inactive Team Members<span class="card-title-line"></span></div>
+        <div style="font-size:12px;color:#6B7280;margin:-6px 0 12px;">Team members in this district with <b>no meeting</b> in the selected filters.</div>
+        <div id="pf-inactive" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ VIEW: STAKEHOLDERS ══════════ -->
+    <div id="view-rel" class="view">
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Select District<span class="card-title-line"></span></div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <div id="rel-district" class="ds-box"></div>
+          <select id="rel-block" onchange="renderRelations()">
+            <option value="">All Blocks</option>
+          </select>
+          <select id="rel-dept" onchange="renderRelations()">
+            <option value="">All Departments</option>
+          </select>
+          <select id="rel-status" onchange="renderRelations()">
+            <option value="">All Offices</option>
+            <option value="cold">Gone quiet only</option>
+            <option value="once">Met only once</option>
+            <option value="deep">Met 3+ times</option>
+            <option value="changed">Official changed</option>
+          </select>
+          <div id="rel-loading" style="display:none;color:#9CA3AF;font-size:13px;font-weight:600;">Loading…</div>
+        </div>
+        <div style="font-size:12px;color:#9CA3AF;margin-top:10px;">
+          Tracked by office (the post within its department) rather than by person, since officials get transferred. Reads the full meeting history.
+          <br>&#128073; Tap any number or office to see the meetings behind it.
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Meeting Outcomes <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(reported by the officer, follows the district filter)</span><span class="card-title-line"></span></div>
+        <div id="rel-outcomes"></div>
+      </div>
+
+      <div id="rel-kpi" class="kpi-grid" style="margin-bottom:18px;"></div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">New Official, Introduction Pending <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(the person holding this office has changed)</span><span class="card-title-line"></span></div>
+        <div id="rel-transfer"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">Coverage Gaps <span style="font-weight:400;color:#9CA3AF;text-transform:none;letter-spacing:0;font-size:11px;">(offices other districts meet, but this one never has)</span><span class="card-title-line"></span></div>
+        <div id="rel-coverage"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Government Offices<span class="card-title-line"></span></div>
+        <div id="rel-table" style="overflow-x:auto;"></div>
+      </div>
+
+    </div>
+
+    <div class="mob-version"><span class="app-short">GEMS</span> – <span class="app-name">Government Engagement Management System</span>, <span class="state-name"></span><br>Version 1.23 &middot; 7 Dec 2026</div>
+
+  </div><!-- /content-area -->
+</div><!-- /main-content -->
+
+<!-- Drill-down from the Overview: the meetings behind a number (see ddOpen) -->
+<div id="dd-ov" class="dd-ov"></div>
+<div id="dd-panel" class="dd-panel" role="dialog" aria-modal="true" aria-label="The meetings behind this number">
+  <div class="dd-head"><div id="dd-crumbs" class="dd-crumbs"></div><button type="button" class="dd-x" id="dd-x" aria-label="Close">&times;</button></div>
+  <div id="dd-body" class="dd-body"></div>
+</div>
+
+<script>
+<!-- @include js/01_setup.js -->
+<!-- @include js/02_data.js -->
+<!-- @include js/03_overview.js -->
+<!-- @include js/04_drill_down.js -->
+<!-- @include js/05_stakeholders.js -->
+<!-- @include js/06_district_reports.js -->
+<!-- @include js/07_team_performance.js -->
+<!-- @include js/08_init.js -->
+</script>
+
+<!-- Ask the meetings: shown only to someone signed in to the app on this browser -->
+<button type="button" class="cb-fab" id="cb-fab" aria-label="Ask the meetings" title="Ask the meetings" style="display:none;">💬</button>
+<div class="cb-panel" id="cb-panel" role="dialog" aria-label="Ask the meetings">
+  <div class="cb-head">
+    <div style="min-width:0;">
+      <div class="cb-title">Ask the meetings</div>
+      <div class="cb-sub" id="cb-sub">Answers from the meetings you can see</div>
+    </div>
+    <button type="button" class="cb-hbtn" id="cb-new" style="margin-left:auto;">New chat</button>
+    <button type="button" class="cb-x" id="cb-x" aria-label="Close">×</button>
+  </div>
+  <div class="cb-body" id="cb-body"></div>
+  <div class="cb-foot">
+    <textarea class="cb-in" id="cb-in" rows="1" placeholder="Ask in Hindi, English or Hinglish..."></textarea>
+    <button type="button" class="cb-send" id="cb-send">Send</button>
+  </div>
+  <div class="cb-note">Answers come from the meeting records and can be wrong. Check the meetings listed under an answer.</div>
+</div>
+<script>
+<!-- @include js/09_chatbot.js -->
+</script>
+
+<!-- Mobile bottom nav -->
+<div class="mob-nav">
+  <div class="mob-nav-inner">
+    <a class="mob-nav-btn" id="mob-nav-home" href="dashboard.html" style="text-decoration:none;">Home</a>
+    <a class="mob-nav-btn" id="mob-nav-overview" href="report.html" style="text-decoration:none;">Overview</a>
+    <a class="mob-nav-btn" id="mob-nav-reports" href="districtreports.html" style="text-decoration:none;">District Reports</a>
+    <a class="mob-nav-btn" id="mob-nav-perf" href="teamperformance.html" style="text-decoration:none;">Team</a>
+    <a class="mob-nav-btn" id="mob-nav-rel" href="stakeholders.html" style="text-decoration:none;">Stakeholders</a>
+  </div>
+</div>
+</body>
+</html>

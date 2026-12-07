@@ -115,7 +115,7 @@ Browser (mostly phones)
    |-- Website on GitHub Pages (static, custom domain)
    |      index.html        sign-in
    |      dashboard.html    the officer app (built from web/dashboard/)
-   |      report.html + 3   the open analytics portal
+   |      report.html + 3   the open analytics portal (built from web/report/)
    |      data/*.json       snapshot of the portal's data
    |
    +-- Apps Script web app (one URL, doGet and doPost)
@@ -131,7 +131,7 @@ Browser (mostly phones)
 | | |
 |---|---|
 | Backend | Google Apps Script: 23 numbered files, `01_Config.gs` to `23_EmployeeLookup.gs` (about 8,200 lines), and `Setup.gs` |
-| Frontend | Plain HTML and JavaScript, no framework: `docs/index.html` (650 lines), `docs/dashboard.html` (5,900, built from `web/dashboard/`), `docs/report.html` (2,300) |
+| Frontend | Plain HTML and JavaScript, no framework: `docs/index.html` (650 lines), `docs/dashboard.html` (5,900, built from `web/dashboard/`), `docs/report.html` (2,900, built from `web/report/`) |
 | Database | One Google Spreadsheet, eight tabs |
 | Hosting | GitHub Pages on a custom domain (UP: `dataimpact.in`) |
 | Deploy | `clasp` for the script, `git push` for the website |
@@ -152,7 +152,8 @@ Browser (mostly phones)
 | `docs/` | The website (GitHub Pages serves this folder) |
 | `docs/CNAME` | The custom domain |
 | `web/dashboard/` | The source of the app page: `page.html`, `style.css`, `js/01_setup.js` to `js/13_hindi.js`. Edit here, never `docs/dashboard.html` |
-| `build-pages.js` | Builds `docs/dashboard.html` from `web/dashboard/`, and `districtreports.html`, `teamperformance.html`, `stakeholders.html` from `report.html` |
+| `web/report/` | The source of the portal page: `page.html`, `style.css`, `js/01_setup.js` to `js/09_chatbot.js`. Edit here, never `docs/report.html` |
+| `build-pages.js` | Builds `docs/dashboard.html` from `web/dashboard/` and `docs/report.html` from `web/report/`, then `districtreports.html`, `teamperformance.html`, `stakeholders.html` from `report.html` |
 | `scripts/snapshot.js` | Fetches the portal's public data and writes `docs/data/*.json` |
 | `.github/workflows/snapshot.yml` | Runs the snapshot every 30 minutes (GitHub often runs it less often) |
 | `ARCHITECTURE.md` | The why |
@@ -325,9 +326,9 @@ clasp push -f
    Functions run from the editor use the latest pushed code without a deploy; the web app only changes on deploy.
 
 ### Step 9. The website
-1. Put the new `GAS_URL` into `docs/index.html`, `web/dashboard/js/01_setup.js`, `docs/report.html`, `docs/monthly-report.html` and `scripts/snapshot.js`. (The other three portal pages are generated from `report.html`.)
+1. Put the new `GAS_URL` into `docs/index.html`, `web/dashboard/js/01_setup.js`, `web/report/js/01_setup.js`, `docs/monthly-report.html` and `scripts/snapshot.js`. (The other three portal pages are generated from `report.html`.)
 2. Make the UP-specific changes in `docs/` from section 7.
-3. Reset the footer version in `index.html`, `web/dashboard/page.html` and `report.html` (e.g. `Version 1.0`), then:
+3. Reset the footer version in `index.html`, `web/dashboard/page.html` and `web/report/page.html` (e.g. `Version 1.0`), then:
    ```bash
    node build-pages.js
    ```
@@ -427,11 +428,11 @@ Search `web/dashboard/` for each name below, then run `node build-pages.js`.
 | Hindi dictionary `HI` | **जनपद** for district, **विकास खंड** for block | UP official usage. Rajasthan says **जिला**; confirm the word for block with the team. Change every occurrence, including the role badges |
 | Footer version | `Version 1.39` | Start again |
 
-### `docs/report.html` and the rest
+### The portal (`web/report/`, built into `docs/report.html`) and the rest
 
 | Place | For Rajasthan |
 |---|---|
-| `GAS_URL` in `report.html` | New URL, then `node build-pages.js` |
+| `GAS_URL` in `web/report/js/01_setup.js` | New URL, then `node build-pages.js` |
 | `mbJunk` regex in `report.html` | Same change as the dashboard |
 | `docs/index.html` `GAS_URL`, footer version | New URL, new version |
 | `docs/monthly-report.html` `GAS_URL` | New URL (the monthly report page linked from the report email) |

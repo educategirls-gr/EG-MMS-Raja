@@ -34,7 +34,7 @@ Browser (phone mostly)
    |-- dataimpact.in  (GitHub Pages, static)
    |      index.html        sign-in
    |      dashboard.html    the officer app (built from web/dashboard/)
-   |      report.html + 3   the open analytics portal
+   |      report.html + 3   the open analytics portal (built from web/report/)
    |      data/*.json       a snapshot of public data, rebuilt periodically
    |
    +-- Apps Script web app  (one URL, doGet and doPost)
@@ -221,7 +221,7 @@ District filters accept several districts at once, as tap-on tap-off chips behin
 
 ### 5.6 The analytics portal
 
-**Where:** `docs/report.html` is the master. `build-pages.js` generates three more from it by swapping one marker line, `var PORTAL_VIEW = '...'; /* BUILD:VIEW */`.
+**Where:** the source is `web/report/`: `page.html` (the HTML), `style.css` and `js/01_setup.js` to `js/09_chatbot.js` (the drill-down is `js/04_drill_down.js`). `build-pages.js` puts them together into `docs/report.html`, then generates three more from it by swapping one marker line, `var PORTAL_VIEW = '...'; /* BUILD:VIEW */` (in `js/01_setup.js`).
 
 | Page | Shows |
 |---|---|
@@ -230,7 +230,7 @@ District filters accept several districts at once, as tap-on tap-off chips behin
 | teamperformance.html | Who did how many, and coverage gaps |
 | stakeholders.html | Relationships by office, transfers, coverage |
 
-**After any edit to `report.html`, run `node build-pages.js` and commit all four.** Never hand edit the generated three.
+**After any edit to `web/report/`, run `node build-pages.js` and commit it with all four pages.** Never hand edit any of the four in `docs/`; `scripts/tests/page-build.test.js` fails until they match the source.
 
 **No login.** These pages read `docs/data/*.json`, a snapshot committed by a GitHub Action, and fall back to a live Apps Script call if the file is missing. The snapshot serves the same 242KB in half a second where Apps Script takes four to six. A chip shows the snapshot time and forces a live fetch if pressed.
 
@@ -383,7 +383,7 @@ point: a page served from a stale cache shows the stale number, and that is the
 only way anyone can tell that is what happened.
 
 **Bump it in all three files on every deploy**, `docs/index.html`,
-`web/dashboard/page.html` and `docs/report.html`, then run `node build-pages.js`. A
+`web/dashboard/page.html` and `web/report/page.html`, then run `node build-pages.js`. A
 version number that stops moving is worse than none, because people start
 trusting it.
 
@@ -391,7 +391,7 @@ trusting it.
 
 - **Never run `clasp pull`.** `.clasp.json` has an absolute `rootDir`, so it writes `Code.js` and `Setup.js` next to the real `.gs` files and those get pushed as duplicate definitions.
 - **`clasp push` uploads every `.js` and `.html` in rootDir** unless `.claspignore` excludes it. A plain Node script at the root took the entire web app down once with `require is not defined`. `.claspignore` currently holds `docs/**`, `.git/**`, `*.md`, `.claspignore`, `build-pages.js`, `*.sh`, `scripts/**`, `.github/**`, `web/**`.
-- **The app page is built: edit `web/dashboard/`, never `docs/dashboard.html`.** Since 7 Dec 2026 its source is `web/dashboard/page.html` (the HTML), `style.css` and `js/01_setup.js` to `js/13_hindi.js`; `node build-pages.js` puts them together into the one `docs/dashboard.html` that goes live, inline as before. A hand edit to `docs/dashboard.html` is lost at the next build, and `scripts/tests/dashboard-build.test.js` fails until the two match.
+- **The app page and the portal are built: edit `web/`, never `docs/dashboard.html` or `docs/report.html`.** Since 7 Dec 2026 the app's source is `web/dashboard/page.html` (the HTML), `style.css` and `js/01_setup.js` to `js/13_hindi.js`, and the portal's is `web/report/` the same way (`js/01_setup.js` to `js/09_chatbot.js`). `node build-pages.js` (with `scripts/page-build.js`) puts each together into the one page that goes live, styles and scripts inline as before. A hand edit to a built page is lost at the next build, and `scripts/tests/page-build.test.js` fails until page and source match.
 - **Editing a form field: change `web/dashboard/page.html` (and the code in `web/dashboard/js/`), then build.** The root `MeetingForm.html` and `Index.html` are the legacy Apps Script frontend and are not what anyone sees.
 - **`appsscript.json` must keep `ANYONE_ANONYMOUS`.** A local copy once had `ANYONE` and pushing it would have changed who can reach the app.
 - **clasp's login reverts.** It stores one Google account; any `clasp login` on this machine overwrites it with the default browser account, which is not an editor on the gr-owned script.
