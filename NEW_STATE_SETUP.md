@@ -156,6 +156,7 @@ Browser (mostly phones)
 | `build-pages.js` | Builds `docs/dashboard.html` from `web/dashboard/` and `docs/report.html` from `web/report/`, then `districtreports.html`, `teamperformance.html`, `stakeholders.html` from `report.html` |
 | `scripts/snapshot.js` | Fetches the portal's public data and writes `docs/data/*.json` |
 | `.github/workflows/snapshot.yml` | Runs the snapshot every 30 minutes (GitHub often runs it less often) |
+| `.github/workflows/tests.yml` | Runs every test suite and the page syntax check on each push. A failure shows a red cross on the commit and GitHub emails whoever pushed. An alarm only: the site still publishes |
 | `ARCHITECTURE.md` | The why |
 
 ### The spreadsheet: eight tabs
