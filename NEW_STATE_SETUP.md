@@ -114,7 +114,7 @@ Browser (mostly phones)
    |
    |-- Website on GitHub Pages (static, custom domain)
    |      index.html        sign-in
-   |      dashboard.html    the officer app
+   |      dashboard.html    the officer app (built from web/dashboard/)
    |      report.html + 3   the open analytics portal
    |      data/*.json       snapshot of the portal's data
    |
@@ -131,7 +131,7 @@ Browser (mostly phones)
 | | |
 |---|---|
 | Backend | Google Apps Script: 23 numbered files, `01_Config.gs` to `23_EmployeeLookup.gs` (about 8,200 lines), and `Setup.gs` |
-| Frontend | Plain HTML and JavaScript, no framework: `docs/index.html` (650 lines), `docs/dashboard.html` (5,000), `docs/report.html` (2,300) |
+| Frontend | Plain HTML and JavaScript, no framework: `docs/index.html` (650 lines), `docs/dashboard.html` (5,900, built from `web/dashboard/`), `docs/report.html` (2,300) |
 | Database | One Google Spreadsheet, eight tabs |
 | Hosting | GitHub Pages on a custom domain (UP: `dataimpact.in`) |
 | Deploy | `clasp` for the script, `git push` for the website |
@@ -151,7 +151,8 @@ Browser (mostly phones)
 | `.clasp.json`, `.claspignore` | clasp settings; the ignore list decides what gets uploaded to Apps Script |
 | `docs/` | The website (GitHub Pages serves this folder) |
 | `docs/CNAME` | The custom domain |
-| `build-pages.js` | Generates `districtreports.html`, `teamperformance.html`, `stakeholders.html` from `report.html` |
+| `web/dashboard/` | The source of the app page: `page.html`, `style.css`, `js/01_setup.js` to `js/13_hindi.js`. Edit here, never `docs/dashboard.html` |
+| `build-pages.js` | Builds `docs/dashboard.html` from `web/dashboard/`, and `districtreports.html`, `teamperformance.html`, `stakeholders.html` from `report.html` |
 | `scripts/snapshot.js` | Fetches the portal's public data and writes `docs/data/*.json` |
 | `.github/workflows/snapshot.yml` | Runs the snapshot every 30 minutes (GitHub often runs it less often) |
 | `ARCHITECTURE.md` | The why |
@@ -324,9 +325,9 @@ clasp push -f
    Functions run from the editor use the latest pushed code without a deploy; the web app only changes on deploy.
 
 ### Step 9. The website
-1. Put the new `GAS_URL` into `docs/index.html`, `docs/dashboard.html`, `docs/report.html`, `docs/monthly-report.html` and `scripts/snapshot.js`. (The other three portal pages are generated from `report.html`.)
+1. Put the new `GAS_URL` into `docs/index.html`, `web/dashboard/js/01_setup.js`, `docs/report.html`, `docs/monthly-report.html` and `scripts/snapshot.js`. (The other three portal pages are generated from `report.html`.)
 2. Make the UP-specific changes in `docs/` from section 7.
-3. Reset the footer version in `index.html`, `dashboard.html` and `report.html` (e.g. `Version 1.0`), then:
+3. Reset the footer version in `index.html`, `web/dashboard/page.html` and `report.html` (e.g. `Version 1.0`), then:
    ```bash
    node build-pages.js
    ```
@@ -411,7 +412,9 @@ Most of these are in `01_Config.gs`. The rest: search all the `.gs` files for th
 | Glossary in the tagging and prep prompts (search `GLOSSARY`) | BEO, BDO, BRC, CRC, BSA as block-level offices | Rajasthan's block-level offices |
 | `insertSampleData()` | Inserts UP sample meetings with real UP names | **Never run it**; delete it in the Rajasthan copy |
 
-### `docs/dashboard.html`
+### The app page (`web/dashboard/`, built into `docs/dashboard.html`)
+
+Search `web/dashboard/` for each name below, then run `node build-pages.js`.
 
 | Place | UP value | For Rajasthan |
 |---|---|---|

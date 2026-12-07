@@ -33,7 +33,7 @@ Browser (phone mostly)
    |
    |-- dataimpact.in  (GitHub Pages, static)
    |      index.html        sign-in
-   |      dashboard.html    the officer app
+   |      dashboard.html    the officer app (built from web/dashboard/)
    |      report.html + 3   the open analytics portal
    |      data/*.json       a snapshot of public data, rebuilt periodically
    |
@@ -170,7 +170,7 @@ Captures district, date, approximate time, duration, meeting type, the official 
 
 Decisions that took a while to get right:
 
-- **The district list is in the app, not fetched.** The same zone mapping as `ZONE_DISTRICTS` in `11_Districts.gs` is duplicated in `dashboard.html` so the dropdown fills on first paint. The server is still asked in the background and its answer wins, so a district added on the server but not mirrored still appears, one round trip later. When a district is added it must be changed in both places.
+- **The district list is in the app, not fetched.** The same zone mapping as `ZONE_DISTRICTS` in `11_Districts.gs` is duplicated in the app, `web/dashboard/js/01_setup.js`, so the dropdown fills on first paint. The server is still asked in the background and its answer wins, so a district added on the server but not mirrored still appears, one round trip later. When a district is added it must be changed in both places.
 - **Time is mandatory**, because the calendar event was otherwise created at the wrong hour. Labelled "(Approx)".
 - **Validation names the missing field** and outlines it red. "Please fill all required fields" sent people hunting, usually because an unset AM/PM leaves the time blank while the hour and minute beside it look filled.
 - **The same plan twice is refused.** Same officer, official, date and purpose within ten minutes returns the existing meeting id instead of filing a second. This exists because one slow save became three meetings 105 and 43 seconds apart.
@@ -383,15 +383,16 @@ point: a page served from a stale cache shows the stale number, and that is the
 only way anyone can tell that is what happened.
 
 **Bump it in all three files on every deploy**, `docs/index.html`,
-`docs/dashboard.html` and `docs/report.html`, then run `node build-pages.js`. A
+`web/dashboard/page.html` and `docs/report.html`, then run `node build-pages.js`. A
 version number that stops moving is worse than none, because people start
 trusting it.
 
 **Traps that have cost time**
 
 - **Never run `clasp pull`.** `.clasp.json` has an absolute `rootDir`, so it writes `Code.js` and `Setup.js` next to the real `.gs` files and those get pushed as duplicate definitions.
-- **`clasp push` uploads every `.js` and `.html` in rootDir** unless `.claspignore` excludes it. A plain Node script at the root took the entire web app down once with `require is not defined`. `.claspignore` currently holds `docs/**`, `.git/**`, `*.md`, `.claspignore`, `build-pages.js`, `*.sh`, `scripts/**`, `.github/**`.
-- **Editing a form field: change `docs/dashboard.html`.** The root `MeetingForm.html` and `Index.html` are the legacy Apps Script frontend and are not what anyone sees.
+- **`clasp push` uploads every `.js` and `.html` in rootDir** unless `.claspignore` excludes it. A plain Node script at the root took the entire web app down once with `require is not defined`. `.claspignore` currently holds `docs/**`, `.git/**`, `*.md`, `.claspignore`, `build-pages.js`, `*.sh`, `scripts/**`, `.github/**`, `web/**`.
+- **The app page is built: edit `web/dashboard/`, never `docs/dashboard.html`.** Since 7 Dec 2026 its source is `web/dashboard/page.html` (the HTML), `style.css` and `js/01_setup.js` to `js/13_hindi.js`; `node build-pages.js` puts them together into the one `docs/dashboard.html` that goes live, inline as before. A hand edit to `docs/dashboard.html` is lost at the next build, and `scripts/tests/dashboard-build.test.js` fails until the two match.
+- **Editing a form field: change `web/dashboard/page.html` (and the code in `web/dashboard/js/`), then build.** The root `MeetingForm.html` and `Index.html` are the legacy Apps Script frontend and are not what anyone sees.
 - **`appsscript.json` must keep `ANYONE_ANONYMOUS`.** A local copy once had `ANYONE` and pushing it would have changed who can reach the app.
 - **clasp's login reverts.** It stores one Google account; any `clasp login` on this machine overwrites it with the default browser account, which is not an editor on the gr-owned script.
 

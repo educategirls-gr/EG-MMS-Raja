@@ -8,3 +8,4 @@ scripts/**
 .github/**
 .claude/**
 _deck/**
+web/**
