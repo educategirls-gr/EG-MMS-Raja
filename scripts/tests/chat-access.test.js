@@ -5,7 +5,7 @@
 // the cache and the AI faked.
 //   node scripts/tests/chat-access.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const cache = {}, props = {};
 const noop = () => {};
@@ -47,7 +47,7 @@ const ctx = {
   CalendarApp: { getDefaultCalendar: () => ({}) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 let llmCalls = 0;
 ctx.callLLM = () => { llmCalls++; return 'There were 2 meetings.'; };
 

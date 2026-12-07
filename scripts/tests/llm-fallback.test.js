@@ -5,7 +5,7 @@
 // answer in message.content.
 //   node scripts/tests/llm-fallback.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 function load(props, replies) {
   const calls = [], sleeps = [], logs = [];
@@ -23,7 +23,7 @@ function load(props, replies) {
     } },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   return { ctx, calls, sleeps, logs };
 }
 

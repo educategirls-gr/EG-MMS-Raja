@@ -3,7 +3,7 @@
 // the sheet and the document faked.
 //   node scripts/tests/mtg-fix.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const noop = () => {}, logs = [], writes = [];
 const ID = 'MTG-20261023-143932', NAME = 'Shiv lal dhakad', POST = 'Chief Block Education Officer/BEO';
@@ -31,7 +31,7 @@ const ctx = {
   PropertiesService: { getScriptProperties: () => ({ getProperty: () => null, setProperty: noop, getProperties: () => ({}), deleteProperty: noop }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 let cleared = 0; ctx.CACHE_clearAll = () => { cleared++; }; ctx.invalidateUser = noop;
 
 let fails = 0;

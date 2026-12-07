@@ -3,7 +3,7 @@
 // (doGet included), Sheets, mail, calendar, cache and lock faked.
 //   node scripts/tests/plan-edit.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const cache = {}, props = {}, mails = [], dropped = [];
 const noop = () => {};
@@ -63,7 +63,7 @@ const ctx = {
   CalendarApp: { getDefaultCalendar: () => ({ getEventById: (id) => ({ deleteEvent: () => dropped.push(id) }) }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 
 let fails = 0;
 const ok = (label, cond, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + label + (cond ? '' : '   ' + (extra || ''))); if (!cond) fails++; };

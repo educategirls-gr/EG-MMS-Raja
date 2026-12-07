@@ -49,7 +49,7 @@ Browser (phone mostly)
 
 | | |
 |---|---|
-| Backend | Google Apps Script, one file, `Code.gs`, about 5,900 lines |
+| Backend | Google Apps Script, 23 numbered files (`01_Config.gs` to `23_EmployeeLookup.gs`) and `Setup.gs`, about 8,200 lines. Until 7 Dec 2026 this was one file, `Code.gs` |
 | Frontend | Three hand written HTML pages, no framework, no build step for the app |
 | Database | One Google Spreadsheet, eight tabs |
 | Hosting | GitHub Pages on a custom domain, `dataimpact.in` |
@@ -146,7 +146,7 @@ Postponed keeps Original Date, New Date, Reason, Postponed At. Cancelled keeps R
 
 ### 5.1 Sign-in
 
-**Where:** `docs/index.html`, and `sendOTP`, `verifyOTP`, `loginPassword`, `setPassword` in `Code.gs`.
+**Where:** `docs/index.html`, and `sendOTP`, `verifyOTP`, `loginPassword`, `setPassword` in `06_Login.gs`.
 
 The first version was a code by email, every time. That meant two round trips through a slow front door plus however long the mail took, and each new code invalidated the one before it, so pressing the button again while waiting left you holding a dead code. On one bad morning it took nine codes to get in.
 
@@ -164,20 +164,20 @@ The first version was a code by email, every time. That meant two round trips th
 
 ### 5.2 Plan a meeting
 
-**Where:** `docs/dashboard.html`, `saveMeeting` in `Code.gs`.
+**Where:** `docs/dashboard.html`, `saveMeeting` in `08_PlanMeetings.gs`.
 
 Captures district, date, approximate time, duration, meeting type, the official by **post** rather than name, their block if they are block-level, purpose, agenda, an optional colleague, and optional documents.
 
 Decisions that took a while to get right:
 
-- **The district list is in the app, not fetched.** The same zone mapping as `ZONE_DISTRICTS` in `Code.gs` is duplicated in `dashboard.html` so the dropdown fills on first paint. The server is still asked in the background and its answer wins, so a district added on the server but not mirrored still appears, one round trip later. When a district is added it must be changed in both places.
+- **The district list is in the app, not fetched.** The same zone mapping as `ZONE_DISTRICTS` in `11_Districts.gs` is duplicated in `dashboard.html` so the dropdown fills on first paint. The server is still asked in the background and its answer wins, so a district added on the server but not mirrored still appears, one round trip later. When a district is added it must be changed in both places.
 - **Time is mandatory**, because the calendar event was otherwise created at the wrong hour. Labelled "(Approx)".
 - **Validation names the missing field** and outlines it red. "Please fill all required fields" sent people hunting, usually because an unset AM/PM leaves the time blank while the hour and minute beside it look filled.
 - **The same plan twice is refused.** Same officer, official, date and purpose within ten minutes returns the existing meeting id instead of filing a second. This exists because one slow save became three meetings 105 and 43 seconds apart.
 
 ### 5.3 Conduct a meeting
 
-**Where:** the modal in `dashboard.html`, `conductMeeting` in `Code.gs`.
+**Where:** the modal in `dashboard.html`, `conductMeeting` in `09_ConductMeetings.gs`.
 
 Three questions rather than one free text box:
 

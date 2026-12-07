@@ -9,7 +9,7 @@
 //   ...?owner=0 shows it as Rajat (has the access, not the owner).
 const fs = require('fs'), vm = require('vm');
 const src = fs.readFileSync('docs/dashboard.html', 'utf8');
-const code = fs.readFileSync('Code.gs', 'utf8');
+const code = require('./gs-source').source();
 const m = /var RJ_DISTRICT_BLOCKS = (\{[\s\S]*?\n\});/.exec(code);
 if (!m) throw new Error('RJ_DISTRICT_BLOCKS not found in Code.gs');
 const DISTRICTS = vm.runInNewContext('(' + m[1] + ')');

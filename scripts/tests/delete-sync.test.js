@@ -5,7 +5,7 @@
 // officer's calendar for good.
 //   node scripts/tests/delete-sync.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const cache = {}, props = {};
 const noop = () => {};
@@ -63,7 +63,7 @@ const ctx = {
     createAllDayEvent: (title, s, o) => { const id = 'ev-new-' + made.length; made.push({ title, s, o }); return mkEvent(id, true); } }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 
 let fails = 0;
 const ok = (label, cond, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + label + (cond ? '' : '   ' + (extra || ''))); if (!cond) fails++; };

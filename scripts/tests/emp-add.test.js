@@ -5,7 +5,7 @@
 // fails here instead of landing in the sheet. REAL Code.gs, the sheet faked.
 //   node scripts/tests/emp-add.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const noop = () => {}, props = {}, cache = {};
 const HEAD = ['District', 'Block', 'Name', 'Designation', 'Email', 'Role', 'Zone', 'Additional Districts'];
@@ -28,7 +28,7 @@ const ctx = {
     getProperties: () => Object.assign({}, props), deleteProperty: (k) => { delete props[k]; } }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 ctx.EMP_refreshMirror = () => { refreshed++; return rows.length - 1; };
 ctx.CACHE_clearAll = () => { cleared++; };
 

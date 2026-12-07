@@ -4,7 +4,7 @@
 // new name; older rows are counted under it; the form has the three cards.
 //   node scripts/tests/meeting-type.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const cache = {}, props = {};
 const noop = () => {};
@@ -42,7 +42,7 @@ const ctx = {
   CalendarApp: { getDefaultCalendar: () => ({}) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 
 let fails = 0;
 const ok = (label, cond, extra) => { console.log((cond ? 'ok   ' : 'FAIL ') + label + (cond ? '' : '   ' + (extra || ''))); if (!cond) fails++; };

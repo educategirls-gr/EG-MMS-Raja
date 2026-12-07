@@ -5,7 +5,7 @@
 // everyone else's app is untouched. REAL Code.gs, the sheet faked.
 //   node scripts/tests/staff-manage.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const noop = () => {}, props = {}, cache = {};
 const A = 'alok.mohan@educategirls.ngo', GR = 'gr@educategirls.ngo';
@@ -40,7 +40,7 @@ const ctx = {
     getProperties: () => Object.assign({}, props), deleteProperty: (k) => { delete props[k]; } }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 ctx.EMP_refreshMirror = () => { refreshed++; return 1; };
 ctx.CACHE_clearAll = () => { cleared++; };
 

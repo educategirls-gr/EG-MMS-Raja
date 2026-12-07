@@ -5,7 +5,7 @@
 // meetings must not be touched.
 //   node scripts/tests/test-profile.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 function world(aloksDesignation) {
   const cache = {};
@@ -20,7 +20,7 @@ function world(aloksDesignation) {
     PropertiesService: { getScriptProperties: () => ({ getProperty: () => null, getProperties: () => ({}), setProperties: noop, setProperty: noop }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   const D = vm.runInContext('new Date(2026, 9, 2)', ctx);
   const plan = (id, dist, name, email, status) => { const r = new Array(24).fill(''); r[0] = id; r[1] = dist; r[2] = name; r[3] = 'x'; r[4] = email;
     r[5] = D; r[6] = '11:00 AM'; r[8] = 'One-on-One'; r[9] = 'Official ' + id; r[10] = 'Secretary'; r[11] = 'Enrollment'; r[13] = status; return r; };

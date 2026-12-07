@@ -4,7 +4,7 @@
 // lives, and that the MoM is filed in the meeting folder with or without photos.
 //   node scripts/tests/drive-folder.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 const RJ_ROOT_ID = /var DRIVE_ROOT_ID\s*=\s*'([^']+)'/.exec(src)[1];
 
 function world() {
@@ -56,7 +56,7 @@ function world() {
       getFileById: () => ({ setSharing: noop, moveTo: (f) => log.moved.push(f.path()) }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   return { ctx, log, sheets };
 }
 

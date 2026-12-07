@@ -4,7 +4,7 @@
 // be sent again if the email failed.
 //   node scripts/tests/feedback.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 function world(opts) {
   opts = opts || {};
@@ -23,7 +23,7 @@ function world(opts) {
     MailApp: { sendEmail: (o) => { if (opts.mailFails) throw new Error('Service invoked too many times'); mail.push(o); } },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   return { ctx, cache, mail };
 }
 

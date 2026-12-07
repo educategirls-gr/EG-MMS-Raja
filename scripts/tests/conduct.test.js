@@ -4,7 +4,7 @@
 // always released, even when the save fails.
 //   node scripts/tests/conduct.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 const RJ_ROOT_ID = /var DRIVE_ROOT_ID\s*=\s*'([^']+)'/.exec(src)[1];
 
 function world(opts) {
@@ -40,7 +40,7 @@ function world(opts) {
                 getRootFolder: () => { throw new Error('Drive root must not be used'); }, getFileById: () => ({ setSharing: noop, moveTo: noop }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   return { ctx, cache, sheets };
 }
 

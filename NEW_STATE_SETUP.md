@@ -130,7 +130,7 @@ Browser (mostly phones)
 
 | | |
 |---|---|
-| Backend | Google Apps Script, `Code.gs` (about 6,900 lines) and `Setup.gs` |
+| Backend | Google Apps Script: 23 numbered files, `01_Config.gs` to `23_EmployeeLookup.gs` (about 8,200 lines), and `Setup.gs` |
 | Frontend | Plain HTML and JavaScript, no framework: `docs/index.html` (650 lines), `docs/dashboard.html` (5,000), `docs/report.html` (2,300) |
 | Database | One Google Spreadsheet, eight tabs |
 | Hosting | GitHub Pages on a custom domain (UP: `dataimpact.in`) |
@@ -144,7 +144,7 @@ Browser (mostly phones)
 
 | File | What it is |
 |---|---|
-| `Code.gs` | The whole backend: API, sheet access, email, AI, jobs, editor helpers |
+| `01_Config.gs` ... `23_EmployeeLookup.gs` | The whole backend: API, sheet access, email, AI, jobs, editor helpers. One program in 23 files: Apps Script loads them in name order into one shared scope, so any function can call any other. The state's own values (sheet, Drive folder, state name, site) are in `01_Config.gs`. Until 7 Dec 2026 this was one file, `Code.gs`; `scripts/split-code.js` cut it without changing a character, and the tests load the files through `scripts/tests/gs-source.js` |
 | `Setup.gs` | `setupSheets()` creates the four meeting tabs with headers (only the early columns, see section 6, step 3) |
 | `Index.html`, `MeetingForm.html`, `Stylesheet.html` | The old Apps Script frontend. Not used by anyone, but `doGet` still references `Index` and `MeetingForm`, so keep them in the script project |
 | `appsscript.json` | Script manifest: timezone, permissions, web app settings |
@@ -182,7 +182,7 @@ A meeting is born as a row in **Plan Meetings** and stays there; its Status chan
 
 **Officials** (A to D): `District, Post, Name, Contact`. Reference only; waiting for data in UP.
 
-**Stakeholder Type** (A): reference list only. **The Post dropdown does not read it**; the posts are written into `Code.gs` (see section 7).
+**Stakeholder Type** (A): reference list only. **The Post dropdown does not read it**; the posts are written into the code, `07_Dropdowns.gs` (see section 7).
 
 ---
 
@@ -244,7 +244,7 @@ The Rajasthan work starts in a new, empty folder (for example `D:\EG-MMS-RJ`), o
 
 | What | Why |
 |---|---|
-| `Code.gs`, `Setup.gs` | The backend |
+| `01_Config.gs` ... `23_EmployeeLookup.gs`, `Setup.gs` | The backend |
 | `Index.html`, `MeetingForm.html`, `Stylesheet.html` | `doGet` still references them |
 | `appsscript.json`, `.claspignore`, `.gitignore` | Manifest, upload rules, and the git ignore list (it keeps `.clasp.json` out of git) |
 | `docs/` **without** `docs/data/*.json` and **without** `docs/CNAME` | The website. The JSON files are UP's data, and `CNAME` says `dataimpact.in`, which belongs to UP; step 10 writes a new one |
@@ -308,7 +308,7 @@ In the Apps Script editor: Project Settings, Script Properties. Add:
 ```bash
 clasp show-file-status
 ```
-Expect exactly six files: `appsscript.json`, `Code.gs`, `Index.html`, `MeetingForm.html`, `Setup.gs`, `Stylesheet.html`. Anything else (a `.js` from `docs` or `scripts`) would be uploaded too, and a Node script inside Apps Script takes the whole web app down.
+Expect exactly 28 files: `appsscript.json`, the 23 numbered `.gs` files, `Index.html`, `MeetingForm.html`, `Setup.gs`, `Stylesheet.html`. Anything else (a `.js` from `docs` or `scripts`) would be uploaded too, and a Node script inside Apps Script takes the whole web app down.
 ```bash
 clasp push -f
 ```
@@ -386,7 +386,9 @@ Only once real meetings are flowing:
 
 Line numbers are from the UP code on 1 October 2026 and will drift; search for the name.
 
-### `Code.gs`
+### The `.gs` files (`Code.gs` until 7 Dec 2026)
+
+Most of these are in `01_Config.gs`. The rest: search all the `.gs` files for the name.
 
 | Name / place | UP value | For Rajasthan |
 |---|---|---|
@@ -414,7 +416,7 @@ Line numbers are from the UP code on 1 October 2026 and will drift; search for t
 | Place | UP value | For Rajasthan |
 |---|---|---|
 | `GAS_URL` | UP web app | New web app URL |
-| `ZONE_DISTRICTS`, `STATE_EXTRA_DISTRICTS` | Copy of the `Code.gs` lists | Same lists as `Code.gs`. **They must match** |
+| `ZONE_DISTRICTS`, `STATE_EXTRA_DISTRICTS` | Copy of the lists in `11_Districts.gs` | Same lists as `11_Districts.gs`. **They must match** |
 | `SUGGEST_PHRASES` (type-ahead) | UP phrases: Basic Shiksha Adhikari, Samagra Shiksha, Shiksha Rath, BSA | Rajasthan phrases and post names; the Hinglish verbs can stay |
 | `mbJunk` regex | `beo|bsa|absa|arp|brc|crc|dm|cdo|dc|dios|dfo|...` | Add Rajasthan post abbreviations, so a post typed as a name is not treated as a person |
 | Block hint under Stakeholder Block | "ABSA, BEO or ARP" | Rajasthan block-level posts (also its Hindi line in `HI`) |

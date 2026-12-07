@@ -8,7 +8,7 @@
 // district a list is about.
 //   node scripts/tests/drill-down.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 const page = fs.readFileSync('docs/report.html', 'utf8');
 
 const cache = {}, props = {}, noop = () => {};
@@ -75,7 +75,7 @@ const ctx = {
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: noop }) }
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 
 // The drill-down code and the helpers it uses, as they are in report.html.
 function fnSrc(name) {

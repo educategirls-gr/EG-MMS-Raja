@@ -3,7 +3,7 @@
 // test profile ("Test ..." designation) never reaches the State Head live.
 //   node scripts/tests/escalation.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 function world() {
   const mail = [], cache = {};
@@ -39,7 +39,7 @@ function world() {
     MailApp: { sendEmail: (o) => mail.push(o) },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   return { ctx, mail, con };
 }
 

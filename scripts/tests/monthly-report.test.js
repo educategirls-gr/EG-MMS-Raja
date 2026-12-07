@@ -4,7 +4,7 @@
 // one-row "by zone" table plus a leaderboard repeating it.
 //   node scripts/tests/monthly-report.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const noop = () => {};
 const cache = {};
@@ -16,7 +16,7 @@ const ctx = {
   UrlFetchApp: { fetch: () => ({ getResponseCode: () => 500, getContentText: () => '{}' }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 
 const M = (id, district, name, status, post) => ({ meetingId: id, district, employeeName: name, status, date: '2 Oct 2026',
   conductDate: status === 'Conducted' ? '2 Oct 2026' : '', stakeholderPost: post || 'Chief Block Education Officer/BEO',

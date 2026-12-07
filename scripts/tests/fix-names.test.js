@@ -3,7 +3,7 @@
 // faked with rows shaped like the live ones.
 //   node scripts/tests/fix-names.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const noop = () => {}, logs = [], writes = [];
 const rows = [
@@ -28,7 +28,7 @@ const ctx = {
   PropertiesService: { getScriptProperties: () => ({ getProperty: () => null, setProperty: noop, getProperties: () => ({}), deleteProperty: noop }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 let refreshed = 0, cleared = 0;
 ctx.EMP_refreshMirror = () => { refreshed++; return 10; };
 ctx.CACHE_clearAll = () => { cleared++; };

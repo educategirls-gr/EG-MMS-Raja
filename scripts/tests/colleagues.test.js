@@ -5,7 +5,7 @@
 // Employee_DB gets an email of their own.
 //   node scripts/tests/colleagues.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 function world(opts) {
   opts = opts || {};
@@ -28,7 +28,7 @@ function world(opts) {
     DriveApp: { Access: {}, Permission: {}, getFileById: () => ({ setSharing: noop, moveTo: noop }), getFolderById: () => ({ getFoldersByName: () => ({ hasNext: () => false }), createFolder: () => ({}) }) },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   return { ctx, mail, paras };
 }
 

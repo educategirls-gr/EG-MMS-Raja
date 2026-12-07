@@ -4,7 +4,7 @@
 // the name from docs/state.js. Ported from UP's commit 6232b2b.
 //   node scripts/tests/state-name.test.js
 const fs = require('fs');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 function fnSrc(name) {
   const a = src.indexOf('function ' + name + '(');
   if (a < 0) throw new Error('missing ' + name);

@@ -5,7 +5,7 @@
 // the sheets, Drive and Calendar faked.
 //   node scripts/tests/mtg-delete.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const noop = () => {}, props = {}, cache = {};
 const ID = 'MTG-20261116-113044', FU = 'MTG-20261116-113050', OTHER = 'MTG-20261116-114544';
@@ -44,7 +44,7 @@ const ctx = {
     getProperties: () => Object.assign({}, props), deleteProperty: (k) => { delete props[k]; } }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 ctx.CACHE_clearAll = () => { cleared++; }; ctx.invalidateUser = noop;
 
 let fails = 0;

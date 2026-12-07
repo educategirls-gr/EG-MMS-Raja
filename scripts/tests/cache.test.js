@@ -4,7 +4,7 @@
 // must clear everything, every person's views included (3 Oct 2026).
 //   node scripts/tests/cache.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 const cache = {};
 const noop = () => {};
@@ -22,7 +22,7 @@ const ctx = {
   PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, getProperties: () => props, setProperties: noop, setProperty: noop }) },
 };
 vm.createContext(ctx);
-vm.runInContext(src, ctx, { filename: 'Code.gs' });
+require('./gs-source').run(ctx);
 const D = vm.runInContext('new Date(2026, 9, 2)', ctx);
 const plan = (id, dist, name, email, status) => { const r = new Array(24).fill(''); r[0] = id; r[1] = dist; r[2] = name; r[4] = email; r[5] = D; r[13] = status; return r; };
 const sheets = {

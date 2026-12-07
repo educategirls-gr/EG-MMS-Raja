@@ -4,7 +4,7 @@
 // People and districts as in the sheet on 1-2 Oct 2026.
 //   node scripts/tests/rajasthan.test.js
 const fs = require('fs'), vm = require('vm');
-const src = fs.readFileSync('Code.gs', 'utf8');
+const src = require('./gs-source').source();
 
 function load(opts) {
   opts = opts || {};
@@ -25,7 +25,7 @@ function load(opts) {
     } },
   };
   vm.createContext(ctx);
-  vm.runInContext(src, ctx, { filename: 'Code.gs' });
+  require('./gs-source').run(ctx);
   ctx._props = props; ctx._cache = cache;
   return ctx;
 }
