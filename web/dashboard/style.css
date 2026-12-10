@@ -489,6 +489,24 @@
     #staff-modal { width:580px; }
     @media (max-width: 900px) { #staff-modal { width:96vw; } }
     @media (max-width: 640px) { .st-acts { width:100%; } .st-acts .st-btn { flex:1; padding:8px; } }
+    /* Admin page: Staff / Lists tabs, and the Lists tab (10 Dec 2026) */
+    .adm-tabs { display:flex; gap:8px; margin-bottom:12px; }
+    .adm-tab { background:#fff; border:1.5px solid #E5E7EB; color:#374151; font-size:13.5px; font-weight:700; border-radius:8px; padding:8px 18px; cursor:pointer; }
+    .adm-tab.on { background:#7B1010; border-color:#7B1010; color:#fff; }
+    .adm-picks { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+    .adm-chip { background:#fff; border:1.5px solid #E5E7EB; color:#374151; font-size:12.5px; font-weight:600; border-radius:16px; padding:5px 12px; cursor:pointer; }
+    .adm-chip.on { background:#0F766E; border-color:#0F766E; color:#fff; }
+    .adm-n { font-size:10.5px; font-weight:700; background:rgba(0,0,0,.08); border-radius:9px; padding:0 6px; margin-left:2px; }
+    .adm-chip.on .adm-n { background:rgba(255,255,255,.25); }
+    .ls-note { font-size:12px; color:#6B7280; margin:2px 0 10px; }
+    .ls-row { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid #F3F4F6; }
+    .ls-num { flex:0 0 26px; font-size:12px; font-weight:700; color:#9CA3AF; text-align:right; }
+    .ls-text { flex:1 1 auto; min-width:0; font-size:13.5px; font-weight:600; color:#111827; word-break:break-word; }
+    .ls-acts { display:flex; gap:6px; flex:0 0 auto; }
+    .ls-acts .st-btn:disabled { opacity:.35; cursor:default; }
+    .st-adm { background:#CCFBF1; color:#115E59; }
+    .st-level { font-size:12px; font-weight:600; color:#92400E; background:#fff; border:1px solid #FDE68A; border-radius:6px; padding:5px 6px; cursor:pointer; width:auto; }
+    @media (max-width: 640px) { .st-acts .st-level { flex:1 1 100%; padding:8px; } .st-acts { flex-wrap:wrap; } }
     .btn-dl { background:#166534; color:#fff; border:none; border-radius:8px; padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; }
     .btn-dl:hover { background:#15803D; }
     @media(max-width:900px){

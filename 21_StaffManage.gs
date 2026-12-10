@@ -126,15 +126,18 @@ function staffLog_(ss, by, action, rec, before, after, note) {
   staffSheet_(ss, STAFF_LOG_SHEET, ['When', 'By', 'Action', 'Email', 'Name', 'Before', 'After', 'Note'])
     .appendRow([staffNow_(), by, action, rec.email || '', rec.name || '', before || '', after || '', note || '']);
 }
-function staffTail_(ss, name, n) {
+// The last n rows of a tab, newest first; `keep` (optional) picks which rows count.
+function staffTail_(ss, name, n, keep) {
   var sh = ss.getSheetByName(name);
   if (!sh || sh.getLastRow() < 2) return [];
   var v = sh.getDataRange().getValues(), out = [];
   for (var i = v.length - 1; i >= 1 && out.length < n; i--) {
-    out.push(v[i].map(function(c) { return c instanceof Date ? Utilities.formatDate(c, 'Asia/Kolkata', 'yyyy-MM-dd HH:mm') : (c == null ? '' : c.toString()); }));
+    var row = v[i].map(function(c) { return c instanceof Date ? Utilities.formatDate(c, 'Asia/Kolkata', 'yyyy-MM-dd HH:mm') : (c == null ? '' : c.toString()); });
+    if (!keep || keep(row)) out.push(row);
   }
   return out;
 }
+function isListLog_(row) { return /^List:/.test(row[2] || ''); }
 function staffAfterChange_(emails) {
   try { EMP_refreshMirror(); } catch (e) {}
   try { CACHE_clearAll(); }    catch (e) {}
@@ -157,8 +160,9 @@ function staffList(session) {
   return { success: true, me: me, staff: staff, districts: RJ_DISTRICT_BLOCKS, roles: STAFF_ROLES,
            owner: isStaffOwner_(me),
            owners: STAFF_OWNERS.concat(ADMIN_EMAILS).map(function(x) { return x.toLowerCase(); }),
-           admins: staffAdmins_(),
-           log: staffTail_(ss, STAFF_LOG_SHEET, 30), removed: staffTail_(ss, STAFF_REMOVED_SHEET, 30) };
+           admins: staffAdmins_(), listAdmins: listsAdmins_(),
+           log: staffTail_(ss, STAFF_LOG_SHEET, 30, function(r) { return !isListLog_(r); }),
+           removed: staffTail_(ss, STAFF_REMOVED_SHEET, 30) };
 }
 
 // Add (mode 'add') or change (mode 'edit', found by origEmail) one person.
@@ -260,6 +264,8 @@ function staffRemove(session, body) {
       staffAdminsWrite_(admins.filter(function(x) { return x !== email; }));
       msg += ' Their Staff Manage access is taken away too.';
     }
+    var la = listsAdmins_();
+    if (la.indexOf(email) !== -1) listsAdminsWrite_(la.filter(function(x) { return x !== email; }));
     return { success: true, email: email, changed: true, message: msg };
   });
   if (res && res.success && res.changed) staffAfterChange_([email]);
@@ -267,9 +273,20 @@ function staffRemove(session, body) {
   return res;
 }
 
-// Owner only: give (on) or take away the Staff Manage access. The person must
-// be in the staff list to be given it. Logged in Staff Changes. A page already
-// open notices at its next load; the server refuses at once.
+// Owner only: choose what a person may do here. Three levels (10 Dec 2026,
+// Alok: "mai super admin hun, kisko admin banana hai wo mai chunu"):
+//   none   nothing
+//   staff  Staff Manage: add, transfer, remove staff (Script Property STAFF_ADMINS)
+//   admin  the whole Admin page: Staff and the plan form's Lists (also in LISTS_ADMINS)
+// body.level picks one; the older { on: true|false } still works (on gives
+// Staff Manage, keeping Admin if they have it; off takes everything). The
+// person must be in the staff list to be given any. Logged in Staff Changes.
+// A page already open notices at its next load; the server refuses at once.
+var ACCESS_TEXT = { none: '', staff: 'Staff Manage access', admin: 'Admin access (Staff + Lists)' };
+function accessLevel_(email) {
+  if (staffAdmins_().indexOf(email) === -1) return 'none';
+  return listsAdmins_().indexOf(email) !== -1 ? 'admin' : 'staff';
+}
 function staffSetAccess(session, body) {
   var me = (session && session.email || '').toString().trim().toLowerCase();
   if (!isStaffOwner_(me)) return { success: false, message: 'FORBIDDEN' };
@@ -284,15 +301,192 @@ function staffSetAccess(session, body) {
     for (var i = 1; i < v.length; i++) {
       if ((v[i][4] || '').toString().trim().toLowerCase() === email) { who = staffRow_(v[i]); break; }
     }
-    if (on && !who) return { success: false, message: email + ' is not in the staff list. Add them first.' };
-    var list = staffAdmins_(), has = list.indexOf(email) !== -1, name = who ? who.name : email;
-    if (on === has) return { success: true, changed: false, email: email,
-                             message: name + (on ? ' already has Staff Manage access.' : ' does not have Staff Manage access.') };
-    staffAdminsWrite_(on ? list.concat([email]) : list.filter(function(x) { return x !== email; }));
-    staffLog_(ss, me, on ? 'Access given' : 'Access taken', { email: email, name: who ? who.name : '' },
-              on ? '' : 'Staff Manage access', on ? 'Staff Manage access' : '', '');
+    var cur = accessLevel_(email), name = who ? who.name : email;
+    var level = body.level != null && body.level !== '' ? body.level.toString() : (on ? (cur === 'none' ? 'staff' : cur) : 'none');
+    if (!ACCESS_TEXT.hasOwnProperty(level)) return { success: false, message: 'Unknown access level.' };
+    if (level !== 'none' && !who) return { success: false, message: email + ' is not in the staff list. Add them first.' };
+    if (level === cur) return { success: true, changed: false, email: email,
+                                message: name + (level === 'none' ? ' does not have Staff Manage access.' : ' already has ' + ACCESS_TEXT[level] + '.') };
+    var staff = staffAdmins_().filter(function(x) { return x !== email; });
+    var lists = listsAdmins_().filter(function(x) { return x !== email; });
+    if (level !== 'none') staff.push(email);
+    if (level === 'admin') lists.push(email);
+    staffAdminsWrite_(staff);
+    listsAdminsWrite_(lists);
+    var rank = { none: 0, staff: 1, admin: 2 };
+    staffLog_(ss, me, rank[level] > rank[cur] ? 'Access given' : 'Access taken', { email: email, name: who ? who.name : '' },
+              ACCESS_TEXT[cur], ACCESS_TEXT[level], '');
     return { success: true, changed: true, email: email,
-             message: on ? name + ' can now use Staff Manage (after a page refresh).' : name + ' can no longer use Staff Manage.' };
+             message: level === 'none'  ? name + ' can no longer use Staff Manage.'
+                    : level === 'staff' ? name + ' can now use Staff Manage (after a page refresh).'
+                    :                     name + ' is now an Admin: Staff and Lists (after a page refresh).' };
   });
 }
 
+// ── Admin page: Lists (10 Dec 2026) ───────────────────────────────────────
+// The three dropdown lists of the plan form, edited from the app instead of
+// the sheet: Posts (Officials tab), Meeting Purpose (Meeting Purpose tab) and
+// Department (Stakeholder Type tab). Each is column A under its header, read
+// by 07_Dropdowns.gs as before. Only column A is written; any other column is
+// left exactly as it is. A change goes into the app's copy at once, so the
+// form shows it at its next load instead of after the hourly refresh.
+// Removing an item only takes it out of the dropdown: meetings already saved
+// keep the words they were saved with, and the reports go on showing them.
+// There is no rename on purpose: a renamed post splits one post into two in
+// the reports, old meetings under the old words and new ones under the new.
+// "Other" stays in Posts, because the form opens its "type the post" box from it.
+// A tab with anything outside column A is not written at all (the app cannot
+// tell whether those cells belong to the items), and says so.
+// Each change is logged in Staff Changes as "List: ..." (shown on the Lists
+// tab only). Who may: the owners, and anyone an owner has made an Admin from
+// the Staff tab (access level "admin", Script Property LISTS_ADMINS). At the
+// start that is nobody but the owners (Alok, 10 Dec 2026: "abhi keval mere
+// login par test, rajat ko bad me denge").
+var ADMIN_LISTS = {
+  posts:    { label: 'Posts',           tab: 'Officials',        save: function(l) { return postsWrite_(l); },    keepOther: true },
+  purposes: { label: 'Meeting Purpose', tab: 'Meeting Purpose',  save: function(l) { return purposesWrite_(l); } },
+  depts:    { label: 'Department',      tab: 'Stakeholder Type', save: function(l) { return deptsWrite_(l); } }
+};
+var LIST_ITEM_MAX = 100;
+
+function listsAdmins_() {
+  var raw = '';
+  try { raw = PropertiesService.getScriptProperties().getProperty('LISTS_ADMINS') || ''; } catch (e) {}
+  return raw.split(/[,;\s]+/).map(function(x) { return x.trim().toLowerCase(); })
+            .filter(function(x, i, a) { return x.indexOf('@') > 0 && a.indexOf(x) === i; });
+}
+function listsAdminsWrite_(list) {
+  PropertiesService.getScriptProperties().setProperty('LISTS_ADMINS', list.join(','));
+}
+// An Admin needs the Staff Manage access too: taking that away takes the Lists with it.
+function listsAllowed_(email) {
+  email = (email || '').toString().trim().toLowerCase();
+  if (!email) return false;
+  if (isStaffOwner_(email)) return true;
+  return staffAdmins_().indexOf(email) !== -1 && listsAdmins_().indexOf(email) !== -1;
+}
+
+// The tab, found by name with spaces and case ignored (Stakeholder Type once had a space at the end).
+function listsSheet_(ss, tab) {
+  var ws = ss.getSheetByName(tab);
+  if (!ws) ws = ss.getSheets().filter(function(s) { return s.getName().trim().toLowerCase() === tab.toLowerCase(); })[0];
+  return ws || null;
+}
+// Column A under the header: the items in order (blanks skipped), how many
+// rows it spans, and whether any of it is a formula (then it is not written).
+function listsRead_(ws) {
+  var last = ws.getLastRow();
+  if (last < 2) return { items: [], rows: 0, formula: false };
+  var rng = ws.getRange(2, 1, last - 1, 1), vals = rng.getValues(), f = rng.getFormulas(), items = [];
+  vals.forEach(function(r) { var s = (r[0] == null ? '' : r[0]).toString().trim(); if (s) items.push(s); });
+  // Anything written beside the items (column B onwards, under the header)?
+  var others = false, cols = ws.getLastColumn ? ws.getLastColumn() : 1;
+  if (cols > 1) {
+    others = ws.getRange(2, 2, last - 1, cols - 1).getValues().some(function(r) {
+      return r.some(function(c) { return c !== '' && c != null; });
+    });
+  }
+  return { items: items, rows: last - 1, formula: f.some(function(r) { return !!r[0]; }), others: others };
+}
+function listsBlocked_(r, tab) {
+  if (r.formula) return 'This list is made by a formula in the sheet; change it in the sheet.';
+  if (r.others) return 'The ' + tab + ' tab has more written beside the list (column B onwards), so it is not changed from here, to keep those cells with their items. Change it in the sheet, or clear those columns.';
+  return '';
+}
+// Writes the items back into column A from row 2, blanking any rows left over.
+// Gaps between items close up; nothing outside column A is touched.
+function listsWrite_(ws, rows, items) {
+  var n = Math.max(rows, items.length), out = [];
+  for (var i = 0; i < n; i++) out.push([i < items.length ? items[i] : '']);
+  if (n) ws.getRange(2, 1, n, 1).setValues(out);
+}
+function listClean_(t) { return (t == null ? '' : t).toString().trim().replace(/\s+/g, ' '); }
+
+function adminLists(session) {
+  var me = (session && session.email || '').toString().trim().toLowerCase();
+  if (!listsAllowed_(me)) return { success: false, message: 'FORBIDDEN' };
+  if (sheetBreakerTripped_()) return { success: false, message: 'The sheet is not answering right now. Please try again in a few minutes.' };
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID), lists = {};
+  Object.keys(ADMIN_LISTS).forEach(function(k) {
+    var c = ADMIN_LISTS[k], ws = listsSheet_(ss, c.tab);
+    if (!ws) { lists[k] = { label: c.label, tab: c.tab, items: [], error: 'The ' + c.tab + ' tab is not in the sheet.' }; return; }
+    var r = listsRead_(ws);
+    lists[k] = { label: c.label, tab: c.tab, items: r.items, keepOther: !!c.keepOther, error: listsBlocked_(r, c.tab) };
+  });
+  return { success: true, lists: lists, order: Object.keys(ADMIN_LISTS),
+           log: staffTail_(ss, STAFF_LOG_SHEET, 30, isListLog_) };
+}
+
+// One change to one list. body: { list, op: add|remove|up|down, text (add),
+// after (add: -1 the top, a number after that item, absent the end, which
+// means just before "Other" when the list ends with it), at + expect (the
+// item's place and words as the page saw them; refused if the list has moved
+// on since), reqId (a repeat gets the first answer) }.
+function adminListChange(session, body) {
+  var me = (session && session.email || '').toString().trim().toLowerCase();
+  if (!listsAllowed_(me)) return { success: false, message: 'FORBIDDEN' };
+  body = body || {};
+  var reqId = (body.reqId || '').toString().slice(0, 80), prev = reqId ? cGet('listreq_' + reqId) : null;
+  if (prev) return prev;
+  var res = withScriptLock_(function() { return adminListChangeLocked_(me, body); });
+  if (reqId && res) cPut('listreq_' + reqId, res, 1800);
+  return res;
+}
+function adminListChangeLocked_(me, body) {
+  var key = (body.list || '').toString(), c = ADMIN_LISTS[key], op = (body.op || '').toString();
+  if (!c) return { success: false, message: 'Which list? It did not arrive.' };
+  if (['add', 'remove', 'up', 'down'].indexOf(op) === -1) return { success: false, message: 'Unknown change.' };
+  if (sheetBreakerTripped_()) return { success: false, message: 'The sheet is not answering right now. Please try again in a few minutes.' };
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID), ws = listsSheet_(ss, c.tab);
+  if (!ws) return { success: false, message: 'The ' + c.tab + ' tab is not in the sheet.' };
+  var r = listsRead_(ws), items = r.items.slice(), blocked = listsBlocked_(r, c.tab);
+  if (blocked) return { success: false, message: blocked };
+  var isOther = function(s) { return /^other$/i.test(s); };
+  var log = function(action, before, after, note) {
+    staffLog_(ss, me, action, { email: '', name: c.label }, before, after, note || '');
+  };
+  var stale = { success: false, message: 'The list has changed since you opened it. Refresh and try again.' };
+
+  if (op === 'add') {
+    var t = listClean_(body.text);
+    if (!t) return { success: false, message: 'Type the new item first.' };
+    if (t.length > LIST_ITEM_MAX) return { success: false, message: 'Too long: keep it under ' + LIST_ITEM_MAX + ' letters.' };
+    if (/^[=+\-@]/.test(t)) return { success: false, message: 'It cannot start with = + - or @.' };
+    var dup = items.filter(function(x) { return x.toLowerCase() === t.toLowerCase(); })[0];
+    if (dup) return { success: true, changed: false, message: '"' + dup + '" is already in ' + c.label + '.' };
+    var pos;
+    if (body.after === -1 || body.after === '-1') pos = 0;
+    else if (body.after == null || body.after === '') pos = (items.length && isOther(items[items.length - 1])) ? items.length - 1 : items.length;
+    else {
+      var a = parseInt(body.after, 10);
+      if (isNaN(a) || a < 0 || a >= items.length || items[a] !== (body.expect || '').toString()) return stale;
+      pos = a + 1;
+    }
+    items.splice(pos, 0, t);
+    listsWrite_(ws, r.rows, items);
+    c.save(uniqList_(items));
+    log('List: add', '', t, 'Position ' + (pos + 1) + ' of ' + items.length);
+    return { success: true, changed: true, message: '"' + t + '" added to ' + c.label + '. The form shows it from its next load.' };
+  }
+
+  var at = parseInt(body.at, 10), want = (body.expect || '').toString();
+  if (isNaN(at) || at < 0 || at >= items.length || items[at] !== want) return stale;
+
+  if (op === 'remove') {
+    if (c.keepOther && isOther(want)) return { success: false, message: '"Other" stays: it opens the box where people type a post that is not in the list.' };
+    if (items.length <= 1) return { success: false, message: 'The list cannot be left empty.' };
+    items.splice(at, 1);
+    listsWrite_(ws, r.rows, items);
+    c.save(uniqList_(items));
+    log('List: remove', want, '', (body.reason ? listClean_(body.reason).slice(0, 300) : ''));
+    return { success: true, changed: true, message: '"' + want + '" removed from ' + c.label + '. Meetings already saved keep it as they are.' };
+  }
+
+  var to = op === 'up' ? at - 1 : at + 1;
+  if (to < 0 || to >= items.length) return { success: true, changed: false, message: '"' + want + '" is already at the ' + (op === 'up' ? 'top.' : 'bottom.') };
+  items[at] = items[to]; items[to] = want;
+  listsWrite_(ws, r.rows, items);
+  c.save(uniqList_(items));
+  log('List: move', want, 'Position ' + (to + 1), 'Was ' + (at + 1));
+  return { success: true, changed: true, message: '"' + want + '" moved ' + op + '.' };
+}

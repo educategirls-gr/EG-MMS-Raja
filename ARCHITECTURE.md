@@ -140,6 +140,8 @@ District, Block, Employee Name, Designation, Email, Role, Zone, **Additional Dis
 
 Postponed keeps Original Date, New Date, Reason, Postponed At. Cancelled keeps Reason and Cancelled At. The last three are small reference lists.
 
+The last three (column A under a header) are the Post, Department and Purpose dropdowns of the plan form. Since 10 Dec 2026 they are edited from the app, Admin page, Lists tab (`adminLists` / `adminListChange` in `21_StaffManage.gs`), and the change reaches the form at once instead of with the hourly refresh. Only column A is written; a tab with anything in column B onwards is not changed from the app. There is no rename (a renamed post splits into two in the reports), and "Other" stays in Posts.
+
 ---
 
 ## 5. Modules
@@ -285,7 +287,11 @@ That first line was missing once and a senior received an escalation about a mee
 
 `TRIGGER_status()` lists what is actually installed. `TRIGGERS_pauseHourly()` and `TRIGGERS_restoreHourly()` take the hourly three off and put them back exactly as they were.
 
-### 5.10 The monthly report
+### 5.10 Admin page (Staff and Lists)
+
+The menu item is **Staff Manage** for staff admins and **Admin** for the owners and for anyone an owner has made an Admin. The owners (`STAFF_OWNERS` in `21_StaffManage.gs`, plus gr@) choose each person's access on that person's row in the Staff tab: *No access*, *Staff Manage* (add, transfer, remove staff; Script Property `STAFF_ADMINS`), or *Admin* (that and the Lists tab; also in Script Property `LISTS_ADMINS`). Every change, to staff, access or lists, is logged in the Staff Changes tab; the Staff tab shows the staff and access changes, the Lists tab the list changes. Tests: `staff-manage.test.js`, `admin-lists.test.js`; local look: `node scripts/tests/make-staff-harness.js`.
+
+### 5.11 The monthly report
 
 Emailed on the 1st, scoped to the recipient: state level gets the whole state, a district lead their district, a zone lead their zone. It carries performance by zone, a district leaderboard, participation, outcomes, relationships, and an AI-written narrative.
 

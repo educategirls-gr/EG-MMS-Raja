@@ -21,7 +21,7 @@
       forceLogout('Your access has been revoked. Please contact Admin.');
       return;
     }
-    stShowNav(!!(data && data.canManageStaff));
+    stShowNav(!!(data && data.canManageStaff), !!(data && data.canManageLists));
     _blocksByDistrict = (data && data.blocksByDistrict) || {};
     _metBefore = (data && data.metBefore) || [];
     refreshBlockOptions();

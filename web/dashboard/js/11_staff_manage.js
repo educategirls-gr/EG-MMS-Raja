@@ -16,9 +16,32 @@
   // change post/role, remove; nobody changes their own row. Each save carries
   // a reqId and a lost reply is asked again with the same one, so a repeat
   // never makes a second change.
-  var _st = { data: null, mode: 'add', cur: null, reqId: '', busy: false };
+  var _st = { data: null, mode: 'add', cur: null, reqId: '', busy: false, lists: false, tab: 'staff' };
   var ST_ROLE_COLOR = { State: '#10B981', District: '#3B82F6', Field: '#F59E0B' };
-  function stShowNav(on) { var n = document.getElementById('nav-staff'); if (n) n.style.display = on ? '' : 'none'; }
+  // lists (10 Dec 2026): getDropdownData said canManageLists. The menu item is
+  // then called Admin and the page gets a Lists tab; for everyone else it is
+  // Staff Manage exactly as before.
+  function stShowNav(on, lists) {
+    _st.lists = !!lists;
+    var n = document.getElementById('nav-staff'); if (n) n.style.display = (on || lists) ? '' : 'none';
+    var lab = document.getElementById('nav-staff-label'), ic = document.getElementById('nav-staff-icon');
+    if (lab) lab.textContent = lists ? 'Admin' : 'Staff Manage';
+    if (ic)  ic.textContent  = lists ? '🛠️' : '👤';
+    TOPBAR.staff = lists ? { title: 'Admin', sub: 'Staff, and the lists in the plan form' }
+                         : { title: 'Staff Manage', sub: 'Add, transfer or remove staff' };
+    var t = document.getElementById('adm-tabs'); if (t) t.style.display = lists ? '' : 'none';
+    if (!lists) admTab('staff');
+  }
+  // ── Admin page tabs (10 Dec 2026) ─────────────────────────────
+  function admTab(t) {
+    _st.tab = (t === 'lists' && _st.lists) ? 'lists' : 'staff';
+    var s = document.getElementById('adm-staff'), l = document.getElementById('adm-lists');
+    if (s) s.style.display = _st.tab === 'staff' ? '' : 'none';
+    if (l) l.style.display = _st.tab === 'lists' ? '' : 'none';
+    ['staff', 'lists'].forEach(function(x) { var b = document.getElementById('adm-tab-' + x); if (b) b.classList.toggle('on', x === _st.tab); });
+  }
+  function admOpen() { if (_st.tab === 'lists') lsLoad(); else loadStaff(); }
+  function admSwitch(t) { admTab(t); admOpen(); }
   function stA(s) { return esc(s).replace(/"/g, '&quot;'); }
   function stSplit(v) {
     var out = [];
@@ -70,6 +93,7 @@
     var rows = stRows(), me = (_st.data.me || '').toLowerCase(), iAmOwner = !!_st.data.owner;
     var owners = (_st.data.owners || []).map(function(x) { return String(x).toLowerCase(); });
     var admins = (_st.data.admins || []).map(function(x) { return String(x).toLowerCase(); });
+    var listAdmins = (_st.data.listAdmins || []).map(function(x) { return String(x).toLowerCase(); });
     document.getElementById('st-count').textContent = rows.length + ' of ' + _st.data.staff.length + ' people';
     if (!rows.length) {
       document.getElementById('st-content').innerHTML = '<div class="empty-state"><p>No one matches.</p></div>';
@@ -78,17 +102,22 @@
     document.getElementById('st-content').innerHTML = rows.map(function(s) {
       var em = (s.email || '').toLowerCase(), mine = em === me;
       var isOwner = owners.indexOf(em) !== -1, hasKey = !isOwner && admins.indexOf(em) !== -1;
+      var isAdm = hasKey && listAdmins.indexOf(em) !== -1, lvl = isAdm ? 'admin' : hasKey ? 'staff' : 'none';
       // Only the owner changes an owner's row or the row of someone else who manages staff.
+      // The owner chooses each person's access here (10 Dec 2026): none, Staff Manage, or Admin.
       var acts = mine ? ''
         : (!iAmOwner && (isOwner || hasKey)) ? '<span class="st-lock">🔒 Protected</span>'
         : '<button class="st-btn" onclick="stOpen(\'edit\',' + s._i + ')">✏️ Edit</button>' +
           '<button class="st-btn st-btn-red" onclick="stOpenRemove(' + s._i + ')">🗑 Remove</button>' +
-          (iAmOwner && !isOwner ? '<button class="st-btn st-btn-key" onclick="stSetAccess(' + s._i + ',' + (hasKey ? 'false' : 'true') + ')">' +
-            (hasKey ? '🔒 Take access' : '🔑 Give access') + '</button>' : '');
+          (iAmOwner && !isOwner ? '<select class="st-level" title="Access" onchange="stSetLevel(' + s._i + ', this)" data-was="' + lvl + '">' +
+            '<option value="none"' + (lvl === 'none' ? ' selected' : '') + '>No access</option>' +
+            '<option value="staff"' + (lvl === 'staff' ? ' selected' : '') + '>🔑 Staff Manage</option>' +
+            '<option value="admin"' + (lvl === 'admin' ? ' selected' : '') + '>🛠️ Admin (Staff + Lists)</option>' +
+          '</select>' : '');
       return '<div class="st-row">' +
         '<div class="st-main"><div class="st-name">' + esc(s.name) + (mine ? ' <span class="st-you">You</span>' : '') +
           (isOwner ? ' <span class="st-you st-owner">Owner</span>' : '') +
-          (hasKey ? ' <span class="st-you st-key">🔑 Staff Manage</span>' : '') + '</div>' +
+          (isAdm ? ' <span class="st-you st-adm">🛠️ Admin</span>' : hasKey ? ' <span class="st-you st-key">🔑 Staff Manage</span>' : '') + '</div>' +
           '<div class="st-sub">' + esc(s.designation) + ' &middot; ' + esc(s.email) + '</div></div>' +
         '<div class="st-place"><div>' + esc(s.district || 'State level') + (s.addl ? ' <span class="st-addl">+ ' + esc(s.addl) + '</span>' : '') + '</div>' +
           '<div class="st-sub">' + esc(s.block || '-') + '</div></div>' +
@@ -215,16 +244,18 @@
       stAlert('st-f-alert', res.message || 'Not saved.');
     });
   }
-  // Owner only (the server checks again): give or take away the Staff Manage access.
-  function stSetAccess(i, on) {
-    var s = _st.data && _st.data.staff[i];
-    if (!s || _st.busy) return;
-    var q = on ? 'Give ' + s.name + ' the Staff Manage access? They will be able to add, transfer and remove staff, but not change you or anyone else who has this access.'
-               : 'Take the Staff Manage access away from ' + s.name + '?';
-    if (!confirm(q)) return;
+  // Owner only (the server checks again): choose a person's access.
+  //   none   nothing;   staff  Staff Manage;   admin  the whole Admin page (Staff + Lists)
+  function stSetLevel(i, sel) {
+    var s = _st.data && _st.data.staff[i], level = sel.value, was = sel.getAttribute('data-was');
+    if (!s || _st.busy || level === was) { sel.value = was; return; }
+    var q = level === 'admin' ? 'Make ' + s.name + ' an Admin?\n\nThey will be able to add, transfer and remove staff, and change the Posts, Meeting Purpose and Department lists of the plan form. They cannot change you or anyone else who has access.'
+          : level === 'staff' ? 'Give ' + s.name + ' the Staff Manage access only?\n\nThey will be able to add, transfer and remove staff' + (was === 'admin' ? ', but no longer change the lists.' : ', but not change you or anyone else who has access.')
+          : 'Take all access away from ' + s.name + '?';
+    if (!confirm(q)) { sel.value = was; return; }
     _st.busy = true;
-    showToast(on ? 'Giving access...' : 'Taking access away...', 3000);
-    stPost('staffSetAccess', { email: s.email, on: on, reqId: stNewReq() }, function(res) {
+    showToast(level === 'none' ? 'Taking access away...' : 'Giving access...', 3000);
+    stPost('staffSetAccess', { email: s.email, level: level, reqId: stNewReq() }, function(res) {
       _st.busy = false;
       showToast(res.message === 'FORBIDDEN' ? 'Only the owner can do this.' : (res.message || (res.success ? 'Done.' : 'Not changed.')), 7000);
       loadStaff();
@@ -250,6 +281,118 @@
       _st.reqId = stNewReq();
       stAlert('st-r-alert', res.message || 'Not removed.');
     });
+  }
+
+  // ── Admin page, Lists tab (10 Dec 2026) ───────────────────────
+  // The dropdown lists of the plan form: Posts, Meeting Purpose, Department.
+  // Add (at the end, at the top, or after an item), move up or down, remove.
+  // Each change names the item's place and words as this page saw them, and
+  // the server refuses it if the list has moved on since. No rename on purpose
+  // (a renamed post splits into two in the reports). "Other" stays in Posts.
+  var _ls = { data: null, key: 'posts', busy: false };
+  function lsIsOther(x) { return /^other$/i.test(x || ''); }
+  function lsLoad() {
+    var box = document.getElementById('ls-content');
+    if (!_ls.data) box.innerHTML = '<div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>';
+    gasFetch('adminLists', {}, function(res) {
+      if (!res || !res.success) {
+        if (res && res.message === 'FORBIDDEN') { stShowNav(true, false); loadStaff(); showToast('Lists are not available for your login.', 6000); return; }
+        box.innerHTML = '<div class="empty-state"><p>' + esc((res && res.message) || 'Could not load the lists.') + '</p></div>';
+        return;
+      }
+      _ls.data = res; lsRender(); lsRenderLog();
+    }, function(e) {
+      box.innerHTML = '<div class="empty-state"><p>' + esc(gasErrText(e)) + '</p></div>';
+    });
+  }
+  function lsPick(k) { _ls.key = k; document.getElementById('ls-new').value = ''; lsRender(); }
+  function lsCur() { return (_ls.data && _ls.data.lists[_ls.key]) || { label: '', items: [] }; }
+  function lsRender() {
+    if (!_ls.data) return;
+    var order = _ls.data.order || Object.keys(_ls.data.lists);
+    if (order.indexOf(_ls.key) === -1) _ls.key = order[0];
+    document.getElementById('ls-pick').innerHTML = order.map(function(k) {
+      var L = _ls.data.lists[k];
+      return '<button type="button" class="adm-chip' + (k === _ls.key ? ' on' : '') + '" onclick="lsPick(\'' + k + '\')">' +
+        esc(L.label) + ' <span class="adm-n">' + (L.items || []).length + '</span></button>';
+    }).join('');
+    var L = lsCur(), items = L.items || [];
+    var endOther = items.length && lsIsOther(items[items.length - 1]);
+    document.getElementById('ls-after').innerHTML =
+      '<option value="">' + (endOther ? 'At the end (before Other)' : 'At the end') + '</option>' +
+      '<option value="-1">At the top</option>' +
+      items.map(function(x, i) { return '<option value="' + i + '">After ' + (i + 1) + '. ' + esc(x) + '</option>'; }).join('');
+    document.getElementById('ls-count').textContent = items.length + ' items, from the ' + L.tab + ' tab of the sheet';
+    var box = document.getElementById('ls-content');
+    document.getElementById('ls-new').disabled = !!L.error;
+    document.getElementById('ls-add-btn').disabled = !!L.error;
+    if (L.error) { box.innerHTML = '<div class="empty-state"><p>' + esc(L.error) + '</p></div>'; return; }
+    if (!items.length) { box.innerHTML = '<div class="empty-state"><p>This list is empty.</p></div>'; return; }
+    box.innerHTML = items.map(function(x, i) {
+      var keep = L.keepOther && lsIsOther(x);
+      return '<div class="ls-row"><span class="ls-num">' + (i + 1) + '</span><span class="ls-text">' + esc(x) + '</span>' +
+        '<div class="ls-acts">' +
+          '<button type="button" class="st-btn" title="Move up" onclick="lsMove(' + i + ',\'up\')"' + (i === 0 ? ' disabled' : '') + '>&#8593;</button>' +
+          '<button type="button" class="st-btn" title="Move down" onclick="lsMove(' + i + ',\'down\')"' + (i === items.length - 1 ? ' disabled' : '') + '>&#8595;</button>' +
+          (keep ? '<span class="st-lock" title="It opens the box where people type a post that is not in the list">🔒 Stays</span>'
+                : '<button type="button" class="st-btn st-btn-red" onclick="lsRemove(' + i + ')">🗑 Remove</button>') +
+        '</div></div>';
+    }).join('');
+  }
+  function lsRenderLog() {
+    var log = (_ls.data && _ls.data.log) || [], el = document.getElementById('ls-log');
+    var col = { Add: '#16A34A', Remove: '#B91C1C', Move: '#2563EB' };
+    if (!log.length) { el.innerHTML = '<div class="empty-state" style="padding:20px;"><p>No changes made here yet.</p></div>'; return; }
+    // [When, By, Action, Email, Name (the list), Before, After, Note]
+    el.innerHTML = log.map(function(r) {
+      var act = String(r[2] || '').replace(/^List:\s*/, ''), tag = act.charAt(0).toUpperCase() + act.slice(1);
+      var what = tag === 'Add' ? esc(r[6]) : tag === 'Remove' ? esc(r[5]) : esc(r[5]) + ' &rarr; ' + esc(r[6]);
+      return '<div class="st-log-item"><span class="st-tag" style="background:' + (col[tag] || '#6B7280') + ';">' + esc(tag) + '</span>' +
+        '<b>' + esc(r[4]) + '</b> &middot; ' + what + (r[7] ? ' &middot; ' + esc(r[7]) : '') +
+        '<div class="st-sub">' + esc(r[0]) + ' &middot; ' + esc(r[1]) + '</div></div>';
+    }).join('');
+  }
+  function lsLock(on) {
+    Array.prototype.forEach.call(document.querySelectorAll('#adm-lists button, #ls-new, #ls-after'), function(b) { b.disabled = on; });
+  }
+  // One change; a lost reply is asked again with the same reqId (stPost), so it is never made twice.
+  function lsSend(body) {
+    if (_ls.busy) return;
+    _ls.busy = true; lsLock(true);
+    body.list = _ls.key;
+    body.reqId = 'ls' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    stPost('adminListChange', body, function(res) {
+      _ls.busy = false; lsLock(false);
+      if (res.message === 'FORBIDDEN') { stShowNav(true, false); admOpen(); showToast('Lists are not available for your login.', 6000); return; }
+      showToast(res.message || (res.success ? 'Done.' : 'Not changed.'), res.success ? 6000 : 9000);
+      if (res.success && body.op === 'add') document.getElementById('ls-new').value = '';
+      lsLoad();
+    });
+  }
+  function lsAdd() {
+    if (_ls.busy || !_ls.data) return;
+    var t = (document.getElementById('ls-new').value || '').trim().replace(/\s+/g, ' ');
+    var L = lsCur(), items = L.items || [];
+    if (!t) { showToast('Type the new item first.', 4000); document.getElementById('ls-new').focus(); return; }
+    if (/^[=+\-@]/.test(t)) { showToast('It cannot start with = + - or @.', 6000); return; }
+    var dup = items.filter(function(x) { return x.toLowerCase() === t.toLowerCase(); })[0];
+    if (dup) { showToast('"' + dup + '" is already in ' + L.label + '.', 6000); return; }
+    var a = document.getElementById('ls-after').value, body = { op: 'add', text: t };
+    if (a === '-1') body.after = -1;
+    else if (a !== '') { body.after = parseInt(a, 10); body.expect = items[body.after]; }
+    if (!confirm('Add "' + t + '" to ' + L.label + '?\n\nEveryone will see it in the plan form.')) return;
+    lsSend(body);
+  }
+  function lsRemove(i) {
+    var L = lsCur(), x = (L.items || [])[i];
+    if (_ls.busy || x == null) return;
+    if (!confirm('Remove "' + x + '" from ' + L.label + '?\n\nIt goes out of the plan form\'s dropdown. Meetings already saved keep it as they are.')) return;
+    lsSend({ op: 'remove', at: i, expect: x });
+  }
+  function lsMove(i, dir) {
+    var x = (lsCur().items || [])[i];
+    if (_ls.busy || x == null) return;
+    lsSend({ op: dir, at: i, expect: x });
   }
 
   // Parse "15 Apr 2026" → timestamp  (also handles legacy DD-MM-YYYY)

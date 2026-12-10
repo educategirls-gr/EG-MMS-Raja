@@ -35,7 +35,7 @@
     if (view === 'block')    { _dmMode = 'block';    loadDistrictMeetings(); }
     if (view === 'zone')     loadZoneMeetings();
     if (view === 'state')    loadStateMeetings();
-    if (view === 'staff')    loadStaff();
+    if (view === 'staff')    admOpen();   // Staff Manage, or the Admin page's open tab
     // Close sidebar on mobile after navigation
     document.getElementById('sidebar').classList.remove('mob-open');
     document.getElementById('mob-overlay').classList.remove('mob-open');

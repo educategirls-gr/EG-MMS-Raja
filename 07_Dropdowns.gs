@@ -238,9 +238,12 @@ function getDropdownData(email) {
   } catch (mbe) { metBefore = []; }
 
   // Shows the Staff Manage menu item to the people allowed it (the server checks again on every staff action).
-  var canManageStaff = false;
+  var canManageStaff = false, canManageLists = false;
   try { canManageStaff = isStaffAdmin_(email); } catch (sae) {}
+  // The Lists tab of the Admin page (10 Dec 2026): owners only for now, see listsAllowed_.
+  try { canManageLists = listsAllowed_(email); } catch (lae) {}
   return { stakeholders: stakeholders, purposes: purposes, departments: departments,
-           blocksByDistrict: blocksByDistrict, metBefore: metBefore, canManageStaff: canManageStaff };
+           blocksByDistrict: blocksByDistrict, metBefore: metBefore, canManageStaff: canManageStaff,
+           canManageLists: canManageLists };
 }
 

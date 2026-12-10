@@ -72,9 +72,10 @@
     <div class="nav-item" id="nav-state" onclick="showView('state')" style="display:none;">
       <span class="nav-icon">🗺️</span><span>State Meetings</span>
     </div>
-    <!-- Only for STAFF_ADMINS: shown when getDropdownData says canManageStaff -->
+    <!-- Only for STAFF_ADMINS: shown when getDropdownData says canManageStaff.
+         Called Admin, with a Lists tab, for those it also says canManageLists (10 Dec 2026). -->
     <div class="nav-item" id="nav-staff" onclick="showView('staff')" style="display:none;">
-      <span class="nav-icon">👤</span><span>Staff Manage</span>
+      <span class="nav-icon" id="nav-staff-icon">👤</span><span id="nav-staff-label">Staff Manage</span>
     </div>
     <!-- The analytics portal, shown inside the app (see showAnalytics) -->
     <div class="nav-label" style="margin-top:10px;">Analytics</div>
@@ -94,7 +95,7 @@
   </div>
   <div class="sidebar-bottom">
     <button class="btn-logout" onclick="logout()">🚪 Logout</button>
-    <div style="text-align:center;font-size:11px;color:#9CA3AF;margin-top:10px;">Version 1.23 &middot; 7 Dec 2026</div>
+    <div style="text-align:center;font-size:11px;color:#9CA3AF;margin-top:10px;">Version 1.24 &middot; 10 Dec 2026</div>
   </div>
 </div>
 
@@ -710,8 +711,14 @@
       </div>
     </div>
 
-    <!-- View: Staff Manage (STAFF_ADMINS only; the server checks every action) -->
+    <!-- View: Staff Manage (STAFF_ADMINS only; the server checks every action).
+         For canManageLists it is the Admin page: a Staff tab (this, unchanged) and a Lists tab. -->
     <div id="view-staff" class="view">
+      <div id="adm-tabs" class="adm-tabs" style="display:none;">
+        <button type="button" class="adm-tab on" id="adm-tab-staff" onclick="admSwitch('staff')">👤 Staff</button>
+        <button type="button" class="adm-tab" id="adm-tab-lists" onclick="admSwitch('lists')">📋 Lists</button>
+      </div>
+      <div id="adm-staff">
       <div class="card">
         <div class="card-title" style="background:#7B1010;">👤 Staff Manage</div>
         <div class="rep-search-bar">
@@ -735,6 +742,29 @@
       <div class="card">
         <div class="card-title" style="background:#374151;">🕘 Recent Changes</div>
         <div id="st-log"></div>
+      </div>
+      </div>
+
+      <!-- Admin, Lists tab: the dropdown lists of the plan form (owners only for now) -->
+      <div id="adm-lists" style="display:none;">
+        <div class="card">
+          <div class="card-title" style="background:#0F766E;">📋 Plan Form Lists</div>
+          <div id="ls-pick" class="adm-picks"></div>
+          <p class="ls-note">Removing an item only takes it out of the plan form's dropdown. Meetings already saved keep it as they are. A change shows in the form the next time it is opened.</p>
+          <div class="rep-search-bar">
+            <input type="text" id="ls-new" maxlength="100" placeholder="Type a new item" onkeydown="if (event.key === 'Enter') lsAdd()" style="flex:2 1 240px;">
+            <select id="ls-after" style="flex:1 1 170px;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;"></select>
+            <button type="button" class="btn-submit" id="ls-add-btn" onclick="lsAdd()" style="padding:9px 18px;font-size:13px;">+ Add</button>
+          </div>
+          <div id="ls-count" style="font-size:12px;color:#6B7280;margin-bottom:4px;"></div>
+          <div id="ls-content">
+            <div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="background:#374151;">🕘 Recent Changes</div>
+          <div id="ls-log"></div>
+        </div>
       </div>
     </div>
 
