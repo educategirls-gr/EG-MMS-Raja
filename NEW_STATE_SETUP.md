@@ -434,7 +434,7 @@ Search `web/dashboard/` for each name below, then run `node build-pages.js`.
 | Place | For Rajasthan |
 |---|---|
 | `GAS_URL` in `web/report/js/01_setup.js` | New URL, then `node build-pages.js` |
-| `mbJunk` regex in `report.html` | Same change as the dashboard |
+| `relJunkName` regex in `web/report/js/05_stakeholders.js` | Same change as `mbJunk` in the dashboard, then `node build-pages.js` |
 | `docs/index.html` `GAS_URL`, footer version | New URL, new version |
 | `docs/monthly-report.html` `GAS_URL` | New URL (the monthly report page linked from the report email) |
 | `docs/CNAME` | The Rajasthan domain |
