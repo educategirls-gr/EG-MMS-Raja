@@ -199,6 +199,16 @@
     @keyframes waitWalk { from { transform:rotate(-2.4deg); } to { transform:rotate(2deg) translateY(-1.5px); } }
     @keyframes waitDune { to { transform:translateX(-75px); } }
 
+    /* ── The menu on the left has a scroll bar you can see and hold ──
+       Hidden at first in this look, and on a short laptop screen the last lines of
+       the menu could then not be reached without a wheel (reported 27 Dec 2026). */
+    .sidebar { overflow-y: auto; }
+    .sidebar::-webkit-scrollbar { width: 13px; }
+    .sidebar::-webkit-scrollbar-track { background: rgba(0,0,0,.24); }
+    .sidebar::-webkit-scrollbar-thumb { min-height: 56px; border: 3px solid transparent; border-radius: 8px; background: rgba(255,226,170,.72) content-box; }
+    .sidebar::-webkit-scrollbar-thumb:hover, .sidebar::-webkit-scrollbar-thumb:active { background-color: #F4B740; }
+    @supports not selector(::-webkit-scrollbar) { .sidebar { scrollbar-color: #E3BE86 #4A0A10; } }
+
     /* on a phone */
     @media (max-width: 900px) {
       /* 16px, or an iPhone zooms the page in when a box is tapped */
@@ -352,7 +362,7 @@
       </div>
 
     </div>
-    <p class="footer">This portal is for authorized Educate Girls team members only. All data is confidential.<br>Version 1.26 &middot; 27 Dec 2026</p>
+    <p class="footer">This portal is for authorized Educate Girls team members only. All data is confidential.<br>Version 1.27 &middot; 27 Dec 2026</p>
   </div>
 
 <script>

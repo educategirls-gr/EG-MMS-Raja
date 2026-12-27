@@ -11,7 +11,7 @@
     body { display: flex; height: 100vh; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--font); }
 
     /* ── The menu on the left ── */
-    .sidebar { width: 252px; min-width: 252px; height: 100%; display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; color: #fff;
+    .sidebar { width: 252px; min-width: 252px; height: 100%; display: flex; flex-direction: column; color: #fff;
                background: linear-gradient(172deg, #48080F 0%, #7B1010 58%, #9A2A1A 100%); }
     .sidebar-logo { padding: 24px 18px 12px; text-align: center; }
     .sidebar-logo img { width: 112px; margin-bottom: 12px; filter: brightness(0) invert(1); }

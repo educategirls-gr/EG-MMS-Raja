@@ -17,6 +17,8 @@ ok('look.css: every icon drawn has its class, and the other way round', drawn.le
 
 ['index', 'dashboard', 'report'].forEach((name) => {
   const page = read('docs/' + name + '.html');
+  // Version 1.26 hid the bar of the side menu, and its last lines could not be reached on a short screen
+  ok(name + ': no scroll bar is hidden', !/scrollbar-width:\s*none|::-webkit-scrollbar\s*\{[^}]*(display:\s*none|width:\s*0)/.test(page));
   const body = page.slice(page.indexOf('</style>'));   // the markup and the scripts, without the styles
   const code = body.replace(/^\s*\/\/.*$/gm, '').replace(/<!--[\s\S]*?-->/g, '');
   const used = once([...code.matchAll(/(?:["' ])i-([a-z]+)(?=["' ])/g)].map((m) => m[1]));
