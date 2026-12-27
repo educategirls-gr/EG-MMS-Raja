@@ -334,7 +334,7 @@
     }, notYet);
   }
   function showConductSuccess(momUrl, photoUrl, followUpId, followUp) {
-    var body = document.querySelector('#success-modal .modal-body');
+    var body = document.getElementById('success-conduct');
     var fuHtml = '';
     if (followUpId && followUp) {
       fuHtml = '<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 14px;margin:14px 0;text-align:left;">' +
@@ -349,6 +349,7 @@
       '<p style="font-size:12px;color:#6B7280;margin-bottom:4px;">MoM and photos are available in My Meetings.</p>' +
       fuHtml +
       '<div style="margin-top:18px;"><button class="btn-submit" onclick="closeSuccessModal()" style="padding:10px 32px;background:#166534;font-size:13px;">✕ &nbsp;Close</button></div>';
+    showSuccessPart('conduct', 'Meeting Saved!');
     document.getElementById('success-mtg-id').textContent = '';
     document.getElementById('success-overlay').style.display = '';
     document.getElementById('success-modal').style.display   = '';

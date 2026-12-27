@@ -194,6 +194,7 @@
 
     // Plan saved
     'Meeting Plan Saved!': 'बैठक योजना सहेज ली गई!',
+    'Meeting Saved!': 'बैठक सहेज ली गई!',
     'ID': 'आईडी',
     'Meeting has been planned successfully!': 'बैठक सफलतापूर्वक नियोजित हो गई!',
     'This meeting will appear in Manage Meetings.': 'यह बैठक "बैठकों का प्रबंधन" में दिखाई देगी।',

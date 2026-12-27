@@ -95,7 +95,7 @@
   </div>
   <div class="sidebar-bottom">
     <button class="btn-logout" onclick="logout()">🚪 Logout</button>
-    <div style="text-align:center;font-size:11px;color:#9CA3AF;margin-top:10px;">Version 1.24 &middot; 10 Dec 2026</div>
+    <div style="text-align:center;font-size:11px;color:#9CA3AF;margin-top:10px;">Version 1.25 &middot; 27 Dec 2026</div>
   </div>
 </div>
 
@@ -594,12 +594,14 @@
     <div id="success-modal" class="modal-box" style="display:none;max-width:420px;">
       <div class="modal-header" style="background:#166534;">
         <div>
-          <div class="modal-title">Meeting Plan Saved!</div>
+          <div class="modal-title" id="success-title">Meeting Plan Saved!</div>
           <div class="modal-sub" id="success-mtg-id">ID:</div>
         </div>
         <button class="modal-close" onclick="closeSuccessModal()">✕</button>
       </div>
-      <div class="modal-body" style="text-align:center;padding:28px 20px;">
+      <!-- one part for a held meeting (showConductSuccess fills it), one for a plan -->
+      <div class="modal-body" id="success-conduct" style="display:none;text-align:center;padding:28px 20px;"></div>
+      <div class="modal-body" id="success-plan" style="text-align:center;padding:28px 20px;">
         <div style="font-size:44px;margin-bottom:12px;">✅</div>
         <p style="font-size:15px;font-weight:600;color:#166534;margin-bottom:8px;">Meeting has been planned successfully!</p>
         <p style="font-size:13px;color:#6B7280;margin-bottom:24px;">This meeting will appear in Manage Meetings.</p>
