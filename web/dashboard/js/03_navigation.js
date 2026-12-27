@@ -39,6 +39,8 @@
     // Close sidebar on mobile after navigation
     document.getElementById('sidebar').classList.remove('mob-open');
     document.getElementById('mob-overlay').classList.remove('mob-open');
+    paintTabs(view);
+    document.querySelector('.main-content').scrollTop = 0;   // a new screen starts at its top
   }
 
   // ── Analytics: the portal pages inside the app ────────────────
@@ -86,7 +88,7 @@
     invalidateFrontCache();
     colleaguesLoaded = false;
     var _cl = document.getElementById('colleague-list');
-    if (_cl) _cl.innerHTML = '<div style="padding:12px;color:#9CA3AF;font-size:13px;">Loading...</div>';
+    if (_cl) _cl.innerHTML = '<div class="colleague-none">Loading...</div>';
 
     // If the District Meetings view is open, refresh it right away
     var dv = document.getElementById('view-district');

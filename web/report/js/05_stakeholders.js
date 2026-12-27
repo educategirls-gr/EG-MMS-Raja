@@ -267,15 +267,15 @@
   function relFillBlocks() { relFillSel('rel-block', 'All Blocks', function(m){ return m.stakeholderBlock || m.block; }); }
   function relFillDepts()  { relFillSel('rel-dept', 'All Departments', function(m){ return m.department; }); }
   function relOfficeCell(r) {
-    return '<strong>'+esc(r.post)+'</strong>' +
-      (r.department ? '<br><span style="font-size:10px;color:#1D4ED8;">'+esc(r.department)+'</span>' : '') +
-      (r.block ? '<br><span style="font-size:10px;color:#6B7280;">'+esc(r.block)+' block</span>' : '');
+    return '<strong>' + esc(r.post) + '</strong>' +
+      (r.department ? '<div class="c-s">' + esc(r.department) + '</div>' : '') +
+      (r.block ? '<div class="c-s">' + esc(r.block) + ' block</div>' : '');
   }
 
   function renderRelations() {
     var kpiEl = document.getElementById('rel-kpi'), tblEl = document.getElementById('rel-table');
     if (!kpiEl || !tblEl) return;
-    if (!_allMeetings) { tblEl.innerHTML = '<div style="color:#9CA3AF;font-size:13px;padding:16px 0;">Loading…</div>'; return; }
+    if (!_allMeetings) { document.getElementById('rel-outcomes').innerHTML = waitBox('Loading the meetings...'); return; }
     var pick = dsGet('rel-district');
     var only = document.getElementById('rel-status').value;
     renderOutcomes('rel-outcomes', pick);
@@ -301,15 +301,12 @@
       return ddRef('rel', function() { return relDef(r.post + ' · ' + distLabel(r.district), [r], [], r.department || ''); });
     }
     kpiEl.innerHTML = [
-      { n: all.length,  l: 'Offices Engaged', c: '#1D4ED8', set: all },
-      { n: deep.length, l: 'Met 3+ Times',    c: '#065F46', set: deep },
-      { n: once.length, l: 'Met Only Once',   c: '#92400E', set: once },
-      { n: cold.length, l: 'No Contact ' + REL_COLD_DAYS + '+ Days', c: '#991B1B', set: cold }
+      { n: all.length,  l: 'Offices Engaged', ic:'building', how:'n', set: all },
+      { n: deep.length, l: 'Met 3+ Times',    ic:'ok',       how:'m', set: deep },
+      { n: once.length, l: 'Met Only Once',   ic:'person',   how:'a', set: once },
+      { n: cold.length, l: 'No Contact ' + REL_COLD_DAYS + '+ Days', ic:'clock', how:'r', set: cold }
     ].map(function(k) {
-      var ref = ddRef('rel', function() { return relDef(k.l, k.set, ['district', 'office'], k.n + ' office' + (k.n === 1 ? '' : 's')); });
-      return '<div class="kpi-card" ' + ref + ' style="border-top:4px solid '+k.c+';">' +
-             '<div class="kpi-num" style="color:'+k.c+';">'+k.n+'</div>' +
-             '<div class="kpi-lbl">'+k.l+'</div></div>';
+      return numCard(k, ddRef('rel', function() { return relDef(k.l, k.set, ['district', 'office'], k.n + ' office' + (k.n === 1 ? '' : 's')); }));
     }).join('');
 
     // Coverage: which expected posts has this district never met at all?
@@ -319,21 +316,17 @@
       if (pick.length) cov = cov.filter(function(c){ return !distMiss(pick, c.district); });
       var gaps = cov.filter(function(c){ return c.missingCount; });
       if (!gaps.length) {
-        covEl.innerHTML = '<div style="color:#065F46;font-size:13px;padding:6px 0;">Every district has met all the offices that other districts meet.</div>';
+        covEl.innerHTML = goodMsg('Every district has met all the offices that other districts meet.');
       } else {
-        covEl.innerHTML = '<div style="overflow-x:auto;"><table class="rep-table"><thead><tr>' +
-          '<th>District</th><th>Covered</th><th>Never Met</th></tr></thead><tbody>' +
-          gaps.map(function(c) {
-            var ref = ddRef('rel', function() {
-              return { title:distLabel(c.district) + ' · Offices met', levels:['office'], from:'Stakeholders',
-                       test:function(m) { return ddDone(m) && ddUp(m.district) === ddUp(c.district) && !!String(m.stakeholderPost || '').trim(); } };
-            });
-            return '<tr ' + ref + '><td><strong>'+esc(c.district)+'</strong></td>' +
-              '<td style="white-space:nowrap;">'+c.haveCount+' of '+c.expectedCount+'<br><span style="font-size:10px;color:#9CA3AF;">'+c.meetings+' meetings so far</span></td>' +
-              '<td>'+c.missing.map(function(p){
-                return '<span style="display:inline-block;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;margin:2px 4px 2px 0;">'+esc(p)+'</span>';
-              }).join('')+'</td></tr>';
-          }).join('') + '</tbody></table></div>';
+        covEl.innerHTML = repTable(['District', 'Covered', 'Never Met'], gaps.map(function(c) {
+          var ref = ddRef('rel', function() {
+            return { title:distLabel(c.district) + ' · Offices met', levels:['office'], from:'Stakeholders',
+                     test:function(m) { return ddDone(m) && ddUp(m.district) === ddUp(c.district) && !!String(m.stakeholderPost || '').trim(); } };
+          });
+          return '<tr ' + ref + '><td><strong>' + esc(c.district) + '</strong></td>' +
+            '<td class="c-day">' + c.haveCount + ' of ' + c.expectedCount + '<div class="c-s">' + c.meetings + ' meetings so far</div></td>' +
+            '<td><div class="tags">' + c.missing.map(function(p) { return tag(p, 'no'); }).join('') + '</div></td></tr>';
+        }));
       }
     }
 
@@ -341,17 +334,13 @@
     var chEl = document.getElementById('rel-transfer');
     if (chEl) {
       if (!changed.length) {
-        chEl.innerHTML = '<div style="color:#065F46;font-size:13px;padding:6px 0;">No office is waiting on an introduction to a new official.</div>';
+        chEl.innerHTML = goodMsg('No office is waiting on an introduction to a new official.');
       } else {
-        chEl.innerHTML = '<div style="overflow-x:auto;"><table class="rep-table"><thead><tr>' +
-          '<th>Office</th><th>District</th><th>Earlier</th><th>Now</th><th>Last Contact</th></tr></thead><tbody>' +
+        chEl.innerHTML = repTable(['Office', 'District', 'Earlier', 'Now', 'Last Contact'],
           changed.sort(function(a,b){ return b.days - a.days; }).map(function(r) {
-            return '<tr ' + relOne(r) + '><td>' + relOfficeCell(r) + '</td>' +
-              '<td>'+esc(distLabel(r.district))+'</td>' +
-              '<td style="font-size:11.5px;color:#9CA3AF;text-decoration:line-through;">'+esc(r.prevPerson || '-')+'</td>' +
-              '<td style="font-size:11.5px;font-weight:700;color:#1D4ED8;">'+esc(r.lastPerson || '-')+'</td>' +
-              '<td style="white-space:nowrap;color:'+(r.state==='cold'?'#DC2626':'#6B7280')+';font-weight:700;">'+r.days+' days ago</td></tr>';
-          }).join('') + '</tbody></table></div>';
+            return '<tr ' + relOne(r) + '><td>' + relOfficeCell(r) + '</td>' + cell(distLabel(r.district)) +
+              '<td class="c-s"><s>' + esc(r.prevPerson || '-') + '</s></td>' + cell(r.lastPerson || '-', 'c-b') + relDays(r) + '</tr>';
+          }));
       }
     }
 
@@ -359,44 +348,29 @@
              : only === 'changed' ? all.filter(function(r){ return r.changed; }) : all;
     if (only === 'cold') rows = rows.slice().sort(function(a,b){ return b.days - a.days; });
     if (!rows.length) {
-      tblEl.innerHTML = '<div style="color:#9CA3AF;font-size:13px;padding:20px 0;text-align:center;">No offices for this selection</div>';
+      tblEl.innerHTML = noneMsg('No offices for this selection');
       return;
     }
-    var dot = { live:'#059669', warm:'#D97706', cold:'#DC2626' };
-    var word = { live:'In contact', warm:'Cooling', cold:'Gone quiet' };
-    tblEl.innerHTML = '<table class="rep-table"><thead><tr>' +
-      '<th>Status</th><th>Office</th><th>District</th><th>Last Met</th>' +
-      '<th>Meetings</th><th>Officials Seen</th><th>Last Contact</th></tr></thead><tbody>' +
-      rows.map(function(r) {
-        return '<tr ' + relOne(r) + '>' +
-          '<td style="white-space:nowrap;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+dot[r.state]+';margin-right:6px;"></span>' +
-            '<span style="font-size:11px;color:#6B7280;">'+word[r.state]+'</span></td>' +
-          '<td>' + relOfficeCell(r) + '</td>' +
-          '<td>'+esc(distLabel(r.district))+'</td>' +
-          '<td style="font-size:11.5px;color:#6B7280;">'+esc(r.lastPerson || '-')+(r.changed ? '<br><span style="font-size:10px;color:#1D4ED8;font-weight:700;">official changed</span>' : '')+'</td>' +
-          '<td style="text-align:center;font-weight:700;">'+r.count+'</td>' +
-          '<td style="text-align:center;color:#6B7280;">'+r.peopleCount+'</td>' +
-          '<td style="white-space:nowrap;color:'+dot[r.state]+';font-weight:700;">'+r.days+' days ago</td></tr>';
-      }).join('') + '</tbody></table>';
+    tblEl.innerHTML = repTable(['Status', 'Office', 'District', 'Last Met', '>Meetings', '>Officials Seen', 'Last Contact'], rows.map(function(r) {
+      return '<tr ' + relOne(r) + '><td>' + tag(REL_WORD[r.state][0], REL_WORD[r.state][1]) + '</td><td>' + relOfficeCell(r) + '</td>' + cell(distLabel(r.district)) +
+        '<td>' + esc(r.lastPerson || '-') + (r.changed ? '<div>' + tag('official changed', 'pl') + '</div>' : '') + '</td>' +
+        cell(r.count, 'c-n c-b') + cell(r.peopleCount, 'c-n') + relDays(r) + '</tr>';
+    }));
   }
+  // How a relationship stands, in a word and the colour of its tag.
+  var REL_WORD = { live:['In contact', 'ok'], warm:['Cooling', 'po'], cold:['Gone quiet', 'no'] };
+  function relDays(r) { return cell(r.days + ' days ago', 'c-day' + (r.state === 'cold' ? ' late' : '')); }
 
   function loadRelations() {
     ensureEmployees(function(){
       dsRender('rel-district', allDistrictList(), renderRelations);
     });
-    if (_allMeetings) { renderRelations(); return; }
-    document.getElementById('rel-loading').style.display = 'block';
     renderRelations();
+    if (_allMeetings) return;
     snapFetch('data/report.json', withTok(GAS_URL + '?action=getReportData'),
       function(res){
-        document.getElementById('rel-loading').style.display = 'none';
         _allMeetings = (res && res.meetings) ? res.meetings : [];
         renderRelations();
       },
-      function(){
-        document.getElementById('rel-loading').style.display = 'none';
-        document.getElementById('rel-table').innerHTML =
-          '<div style="color:#9CA3AF;font-size:13px;padding:16px 0;">Could not load stakeholder data</div>';
-      });
+      function(){ document.getElementById('rel-outcomes').innerHTML = failBox('Could not load stakeholder data'); });
   }
-

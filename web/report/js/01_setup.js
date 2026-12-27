@@ -1,6 +1,5 @@
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbxtYbZLg3IKvrlxRGY9An_L9qB6qi2NiVuuGdjFsxcsR65tPIffYeXvAWxqklgMwJG4/exec';
   var PORTAL_VIEW = 'overview'; /* BUILD:VIEW */
-  var EG = '#8B1212';
   // A meeting with no district is a state level one, met by the state team.
   // Showing an empty cell just looks like missing data.
   // ── District filter that can hold several districts at once ───────────
@@ -48,8 +47,7 @@
              '" data-v="' + esc(v) + '">' + esc(v) + '</button>';
     }).join('');
     box.innerHTML =
-      '<button type="button" class="ds-sum">' + esc(dsLabel(id)) +
-        '<span class="ds-caret">' + (open ? '&#9650;' : '&#9660;') + '</span></button>' +
+      '<button type="button" class="ds-sum" aria-expanded="' + open + '">' + esc(dsLabel(id)) + '</button>' +
       (open ? '<div class="ds-panel">' + chips +
         '<div class="ds-actions">' +
           '<button type="button" class="ds-act" data-act="clear">Clear</button>' +

@@ -70,7 +70,7 @@ const cards = [...html.matchAll(/class="mtg-type-card" data-val="([^"]+)"/g)].ma
 ok('plan form: exactly the three cards', JSON.stringify(cards) === JSON.stringify(['One-on-One', 'Group/Joint Meeting', 'Field Visit']), JSON.stringify(cards));
 ok('plan form: Hindi name for Group/Joint Meeting', /'Group\/Joint Meeting': 'सामूहिक \/ संयुक्त बैठक'/.test(html));
 const rep = fs.readFileSync('docs/report.html', 'utf8');
-ok('portal overview: icon and colour for Group/Joint Meeting', /'Group\/Joint Meeting':'👥'/.test(rep) && /'Group\/Joint Meeting':'#3B82F6'/.test(rep));
+ok('portal overview: its own drawing for each of the three', /'One-on-One':'one'/.test(rep) && /'Group\/Joint Meeting':'group'/.test(rep) && /'Field Visit':'field'/.test(rep));
 
 console.log('\n' + (fails ? fails + ' FAILED' : 'all checks pass'));
 process.exit(fails ? 1 : 0);

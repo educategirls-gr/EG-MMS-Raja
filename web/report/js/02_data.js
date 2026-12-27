@@ -40,8 +40,8 @@
     if (_forceLive || !_usingSnap) { el.style.display = 'none'; return; }
     var t = '';
     if (_snapAt) { try { t = new Date(_snapAt).toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' }); } catch(e) {} }
-    el.innerHTML = '&#9889; Snapshot' + (t ? (' &middot; ' + t) : '') +
-      ' <a href="#" onclick="refreshLive();return false;" style="color:#fff;text-decoration:underline;">live</a>';
+    el.innerHTML = '<span class="ic i-clock"></span>Snapshot' + (t ? (' &middot; ' + t) : '') +
+      ' <a href="#" onclick="refreshLive();return false;">live</a>';
     el.style.display = 'inline-flex';
   }
   function refreshLive() { _forceLive = true; _usingSnap = false; updateSnapNote(); refreshData(); }
@@ -76,7 +76,6 @@
     new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
 
   var _data = null;
-  var _districtData = null;  // cached full district report
 
   // ── API ───────────────────────────────────────────────────────
   function loadData(onDone) {
@@ -87,11 +86,7 @@
 
   function refreshData() {
     _data = null; _allMeetings = null; _allEmployees = null;
-    if (PORTAL_VIEW === 'overview') {
-      document.getElementById('ov-loading').style.display = 'block';
-      document.getElementById('ov-content').style.display = 'none';
-    }
-    showView(PORTAL_VIEW);
+    showView(PORTAL_VIEW);   // each page shows its own waiting camel
   }
 
   // ── Full district list (all operating districts, incl. 0-meeting) ──
@@ -110,8 +105,7 @@
       function(){ if (!_allEmployees) _allEmployees = []; if (cb) cb(); });
   }
   function noMeetingMsg(month) {
-    return '<div style="text-align:center;color:#9CA3AF;font-size:13px;padding:22px 0;">' +
-           'No meeting was conducted ' + (month ? ('in ' + esc(month)) : 'in this period') + '.</div>';
+    return noneMsg('No meeting was conducted ' + (month ? 'in ' + month : 'in this period') + '.');
   }
 
   // ── Navigation ────────────────────────────────────────────────

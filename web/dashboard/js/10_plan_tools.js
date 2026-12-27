@@ -35,9 +35,8 @@
     try {
       if (any) {
         localStorage.setItem(planDraftKey(), JSON.stringify(d));
-        planDraftNote('<div style="margin-top:10px;font-size:11.5px;color:#6B7280;text-align:right;">' +
-          'Kept on this phone, so you can come back to it. ' +
-          '<a href="#" onclick="discardPlanDraft();return false;" style="color:#7B1010;font-weight:600;">Discard</a></div>');
+        planDraftNote('<div class="draft-line">Kept on this phone, so you can come back to it. ' +
+          '<a href="#" onclick="discardPlanDraft();return false;">Discard</a></div>');
       } else {
         localStorage.removeItem(planDraftKey());
         planDraftNote('');
@@ -60,10 +59,8 @@
     try { d = JSON.parse(localStorage.getItem(planDraftKey()) || 'null'); } catch (e) { d = null; }
     if (!d) return;
     fillPlanForm(d);
-    planDraftNote('<div style="margin-top:10px;font-size:12px;line-height:1.5;color:#1E40AF;' +
-      'background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:9px 11px;">' +
-      'Picked up where you left off. Any files you had attached need choosing again. ' +
-      '<a href="#" onclick="discardPlanDraft();return false;" style="color:#7B1010;font-weight:600;">Start fresh</a></div>');
+    planDraftNote('<div class="note-box">Picked up where you left off. Any files you had attached need choosing again. ' +
+      '<a href="#" onclick="discardPlanDraft();return false;">Start fresh</a></div>');
   }
   // The plan form filled from a draft, or from a meeting being edited.
   function fillPlanForm(d) {
@@ -97,6 +94,7 @@
     // to be nudged by hand.
     if (typeof paintAllCharNotes === 'function') paintAllCharNotes();
     if (typeof paintMetLine === 'function') paintMetLine();
+    paintPlanTicket();
   }
 
   // ── Edit a meeting not yet held (12 Oct 2026) ─────────────────
@@ -294,17 +292,9 @@
   function mbCell(m) {
     var got = mbLookup(m.district, m.adhikariPost, m.adhikariName);
     if (!got) return '';
-    if (got.byPerson) {
-      return '<br><small style="color:#6B7280;font-size:10px;">Last met ' + esc(got.rec.date) + '</small>';
-    }
-    if (got.first) {
-      return '<br><small style="color:#166534;font-size:10px;">First meeting with this office</small>';
-    }
-    if (got.moved) {
-      return '<br><small style="color:#92400E;font-size:10px;">Office last met ' + esc(got.rec.date) +
-             ', with ' + esc(got.rec.name) + '</small>';
-    }
-    return '<br><small style="color:#6B7280;font-size:10px;">Office last met ' + esc(got.rec.date) + '</small>';
+    if (got.first) return '<div class="met new">First meeting with this office</div>';
+    return '<div class="met' + (got.moved ? ' moved' : '') + '">' + (got.byPerson ? 'Last met ' : 'Office last met ') + esc(got.rec.date) +
+      (got.moved ? ', with ' + esc(got.rec.name) : '') + '</div>';
   }
 
   function paintMetLine() {

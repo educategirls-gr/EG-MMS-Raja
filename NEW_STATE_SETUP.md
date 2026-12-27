@@ -113,7 +113,7 @@ EG-MMS covers the whole loop:
 Browser (mostly phones)
    |
    |-- Website on GitHub Pages (static, custom domain)
-   |      index.html        sign-in
+   |      index.html        sign-in (built from web/index/)
    |      dashboard.html    the officer app (built from web/dashboard/)
    |      report.html + 3   the open analytics portal (built from web/report/)
    |      data/*.json       snapshot of the portal's data
@@ -131,7 +131,7 @@ Browser (mostly phones)
 | | |
 |---|---|
 | Backend | Google Apps Script: 23 numbered files, `01_Config.gs` to `23_EmployeeLookup.gs` (about 8,200 lines), and `Setup.gs` |
-| Frontend | Plain HTML and JavaScript, no framework: `docs/index.html` (650 lines), `docs/dashboard.html` (5,900, built from `web/dashboard/`), `docs/report.html` (2,900, built from `web/report/`) |
+| Frontend | Plain HTML and JavaScript, no framework: `docs/index.html` (770 lines, built from `web/index/`), `docs/dashboard.html` (6,200, built from `web/dashboard/`), `docs/report.html` (2,700, built from `web/report/`) |
 | Database | One Google Spreadsheet, eight tabs |
 | Hosting | GitHub Pages on a custom domain (UP: `dataimpact.in`) |
 | Deploy | `clasp` for the script, `git push` for the website |
@@ -151,9 +151,11 @@ Browser (mostly phones)
 | `.clasp.json`, `.claspignore` | clasp settings; the ignore list decides what gets uploaded to Apps Script |
 | `docs/` | The website (GitHub Pages serves this folder) |
 | `docs/CNAME` | The custom domain |
-| `web/dashboard/` | The source of the app page: `page.html`, `style.css`, `js/01_setup.js` to `js/13_hindi.js`. Edit here, never `docs/dashboard.html` |
-| `web/report/` | The source of the portal page: `page.html`, `style.css`, `js/01_setup.js` to `js/09_chatbot.js`. Edit here, never `docs/report.html` |
-| `build-pages.js` | Builds `docs/dashboard.html` from `web/dashboard/` and `docs/report.html` from `web/report/`, then `districtreports.html`, `teamperformance.html`, `stakeholders.html` from `report.html` |
+| `web/index/` | The source of the sign-in page: `page.html`, `style.css`, `js/01_signin.js`. Edit here, never `docs/index.html` |
+| `web/shared/` | What the three pages share: `look.css` (colours, icons, buttons, boxes), `look.js`, and `scene.js`, the drawing of this state |
+| `web/dashboard/` | The source of the app page: `page.html`, `style.css`, `js/01_setup.js` to `js/14_look.js`. Edit here, never `docs/dashboard.html` |
+| `web/report/` | The source of the portal page: `page.html`, `style.css`, `js/01_setup.js` to `js/10_look.js`. Edit here, never `docs/report.html` |
+| `build-pages.js` | Builds `docs/index.html` from `web/index/`, `docs/dashboard.html` from `web/dashboard/` and `docs/report.html` from `web/report/`, then `districtreports.html`, `teamperformance.html`, `stakeholders.html` from `report.html` |
 | `scripts/snapshot.js` | Fetches the portal's public data and writes `docs/data/*.json` |
 | `.github/workflows/snapshot.yml` | Runs the snapshot every 30 minutes (GitHub often runs it less often) |
 | `.github/workflows/tests.yml` | Runs every test suite and the page syntax check on each push. A failure shows a red cross on the commit and GitHub emails whoever pushed. An alarm only: the site still publishes |
@@ -327,9 +329,9 @@ clasp push -f
    Functions run from the editor use the latest pushed code without a deploy; the web app only changes on deploy.
 
 ### Step 9. The website
-1. Put the new `GAS_URL` into `docs/index.html`, `web/dashboard/js/01_setup.js`, `web/report/js/01_setup.js`, `docs/monthly-report.html` and `scripts/snapshot.js`. (The other three portal pages are generated from `report.html`.)
+1. Put the new `GAS_URL` into `web/index/js/01_signin.js`, `web/dashboard/js/01_setup.js`, `web/report/js/01_setup.js`, `docs/monthly-report.html` and `scripts/snapshot.js`. (The other three portal pages are generated from `report.html`.)
 2. Make the UP-specific changes in `docs/` from section 7.
-3. Reset the footer version in `index.html`, `web/dashboard/page.html` and `web/report/page.html` (e.g. `Version 1.0`), then:
+3. Reset the footer version in `web/index/page.html`, `web/dashboard/page.html` and `web/report/page.html` (e.g. `Version 1.0`), then:
    ```bash
    node build-pages.js
    ```
@@ -435,7 +437,8 @@ Search `web/dashboard/` for each name below, then run `node build-pages.js`.
 |---|---|
 | `GAS_URL` in `web/report/js/01_setup.js` | New URL, then `node build-pages.js` |
 | `relJunkName` regex in `web/report/js/05_stakeholders.js` | Same change as `mbJunk` in the dashboard, then `node build-pages.js` |
-| `docs/index.html` `GAS_URL`, footer version | New URL, new version |
+| `GAS_URL` in `web/index/js/01_signin.js`, footer version in `web/index/page.html` | New URL, new version, then `node build-pages.js` |
+| `web/shared/scene.js` | The drawing in the header and on the sign-in page: Rajasthan's palace, fort and camels. Draw the new state's own, or leave it out |
 | `docs/monthly-report.html` `GAS_URL` | New URL (the monthly report page linked from the report email) |
 | `docs/CNAME` | The Rajasthan domain |
 | `scripts/snapshot.js` `GAS` | New URL |

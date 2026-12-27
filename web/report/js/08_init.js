@@ -9,7 +9,7 @@
   function paintHomeLinks() {
     var signedIn = false;
     try { signedIn = !!(localStorage.getItem('eg_grm_session') || sessionStorage.getItem('eg_grm_session')); } catch (e) {}
-    var a = document.getElementById('nav-home-txt'), b = document.getElementById('mob-nav-home');
+    var a = document.getElementById('nav-home-txt'), b = document.getElementById('mob-nav-home-txt');
     if (a) a.textContent = signedIn ? 'Back to Dashboard' : 'Sign in';
     if (b) b.textContent = signedIn ? 'Home' : 'Sign in';
   }
@@ -20,9 +20,9 @@
     var el = document.getElementById('scope-note');
     if (!el || !SCOPED) return;
     var ds = (VIEW_SESSION.districts && VIEW_SESSION.districts.length) ? VIEW_SESSION.districts : [VIEW_SESSION.district];
-    el.textContent = '📍 ' + (SCOPE_BLOCKS.length ? SCOPE_BLOCKS.join(', ') + ' (' + ds.filter(Boolean).join(', ') + ')' : ds.filter(Boolean).join(', '));
+    el.innerHTML = '<span class="ic i-pin"></span><span>' + esc(SCOPE_BLOCKS.length ? SCOPE_BLOCKS.join(', ') + ' (' + ds.filter(Boolean).join(', ') + ')' : ds.filter(Boolean).join(', ')) + '</span>';
     el.title = SCOPE_BLOCKS.length ? 'Showing your block only' : 'Showing your districts only';
-    el.style.display = 'inline-block';
+    el.style.display = 'inline-flex';
   })();
 
   showView(PORTAL_VIEW);

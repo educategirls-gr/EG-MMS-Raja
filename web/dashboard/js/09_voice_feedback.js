@@ -7,7 +7,7 @@
   // question is left alone because the officer was in the room and is asked.
   // Typing always works. If any step fails, the boxes stay as they were.
   var VN_MAX_SECS = 120, VN_RATE = 16000;
-  var VN_IDLE = '🎤 Speak instead of typing';
+  var VN_IDLE = 'Speak instead of typing';
   var VN_HINT = 'Up to 2 minutes. Say what was discussed, what the official said, and what happens next.';
   var _vn = { rec:null, stream:null, chunks:[], timer:null, t0:0, busy:false, cancelled:false, stopping:false, mid:'' };
   // Measured on a 10 second recording: the WAV came out about 0.4 s short, all
@@ -23,7 +23,7 @@
   function vnEl(id) { return document.getElementById(id); }
   function vnNote(kind, html) {
     var n = vnEl('vn-note'); if (!n) return;
-    n.className = 'vn-note' + (kind ? ' ' + kind : '');
+    n.className = 'note-box vn-note' + (kind ? ' ' + kind : '');
     n.innerHTML = html || '';
     n.style.display = html ? 'block' : 'none';
   }
@@ -246,8 +246,7 @@
     if (el) return el;
     el = document.createElement('div');
     el.id = 'feedback-modal';
-    el.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);' +
-                       'z-index:9999;align-items:center;justify-content:center;padding:16px;';
+    el.className = 'modal-sheet';
     el.addEventListener('click', function(ev){ if (ev.target === el) closeFeedbackModal(); });
     document.body.appendChild(el);
     return el;
@@ -261,29 +260,18 @@
     _fbMid = mid;
     var el = feedbackModalEl();
     el.innerHTML =
-      '<div style="background:#fff;border-radius:12px;max-width:480px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25);">' +
-        '<div style="padding:14px 18px;background:#7B1010;color:#fff;border-radius:12px 12px 0 0;">' +
-          '<div style="font-size:15px;font-weight:700;">Feedback for ' + esc(who || 'the officer') + '</div>' +
-          '<div style="font-size:12px;opacity:.85;margin-top:2px;">About the meeting with ' +
-            esc(withWhom || 'this official') + '</div>' +
-        '</div>' +
-        '<div style="padding:16px 18px;">' +
-          '<textarea id="feedback-text" rows="5" placeholder="A question, something you need, a correction, or good work worth saying" ' +
-            'style="width:100%;box-sizing:border-box;border:1.5px solid #E5E7EB;border-radius:7px;' +
-            'padding:10px 11px;font-size:13px;font-family:inherit;resize:vertical;"></textarea>' +
-          '<div style="font-size:11.5px;color:#6B7280;margin-top:8px;line-height:1.5;">' +
-            'This goes to them by email, with you copied in. They reply to the email and it ' +
-            'comes straight back to you. Nothing is stored in the portal.' +
-          '</div>' +
-          '<div id="feedback-alert" style="display:none;margin-top:10px;font-size:12.5px;color:#991B1B;' +
-            'background:#FEF2F2;border:1px solid #FECACA;border-radius:7px;padding:8px 10px;"></div>' +
-          '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">' +
-            '<button class="btn-reset" onclick="closeFeedbackModal()">Cancel</button>' +
-            '<button class="btn-submit" id="feedback-send" onclick="sendFeedback()" ' +
-              'style="padding:10px 22px;background:#7B1010;font-size:13px;">Send</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
+      '<div class="modal-box"><div class="modal-header"><div>' +
+          '<div class="modal-title">Feedback for ' + esc(who || 'the officer') + '</div>' +
+          '<div class="modal-sub">About the meeting with ' + esc(withWhom || 'this official') + '</div></div>' +
+          '<button type="button" class="modal-close" onclick="closeFeedbackModal()" title="Close"><span class="ic i-x"></span></button></div>' +
+        '<div class="modal-body">' +
+          '<textarea id="feedback-text" rows="5" placeholder="A question, something you need, a correction, or good work worth saying"></textarea>' +
+          '<div class="hint">This goes to them by email, with you copied in. They reply to the email and it ' +
+            'comes straight back to you. Nothing is stored in the portal.</div>' +
+          '<div id="feedback-alert" class="note-box err row-gap" style="display:none;"></div>' +
+          '<div class="row-end"><button type="button" class="key" onclick="closeFeedbackModal()">Cancel</button>' +
+            '<button type="button" class="key solid i-mail" id="feedback-send" onclick="sendFeedback()">Send</button></div>' +
+        '</div></div>';
     el.style.display = 'flex';
     var ta = document.getElementById('feedback-text');
     if (ta) ta.focus();

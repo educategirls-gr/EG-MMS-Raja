@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#3F0710">
   <title data-state-title="{APP} | {STATE}">GEMS – Government Engagement Management System</title>
   <script src="state.js"></script>
   <link rel="icon" type="image/png" href="eg-logo.png">
   <style>
+<!-- @include ../shared/look.css -->
 <!-- @include style.css -->
   </style>
 </head>
@@ -27,9 +29,7 @@
       <div>
         <div class="profile-name" id="p-name"></div>
         <div class="profile-role" id="p-post"></div>
-        <div style="margin-top:5px;">
-          <span id="p-role-badge" style="font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;display:inline-block;"></span>
-        </div>
+        <span class="profile-badge" id="p-role-badge"></span>
         <div class="lang-switch" id="lang-switch" data-notr role="radiogroup" aria-label="Language / भाषा">
           <span class="ls-thumb"></span>
           <button type="button" class="ls-opt on" data-lang="en" role="radio" onclick="setLang('en')">English</button>
@@ -37,85 +37,78 @@
         </div>
       </div>
     </div>
-    <div class="profile-row"><span class="pi">📍</span><span id="p-district"></span></div>
+    <div class="profile-row"><span class="ic i-pin"></span><span id="p-district"></span></div>
     <div class="profile-row" id="p-block-row" style="display:none">
-      <span class="pi">🏘</span><span id="p-block"></span>
+      <span class="ic i-home"></span><span id="p-block"></span>
     </div>
     <!-- District switcher - shown only for users with charge of more than one district -->
-    <div class="profile-row" id="p-district-switch-row" style="display:none;margin-top:6px;">
-      <span class="pi">🔀</span>
-      <select id="district-switcher" onchange="onDistrictSwitch()"
-        style="flex:1;padding:6px 8px;font-size:12px;font-weight:700;border:1.5px solid var(--eg-orange,#F26522);border-radius:8px;background:#fff;color:#B44409;cursor:pointer;">
-      </select>
+    <div class="profile-row" id="p-district-switch-row" style="display:none;">
+      <span class="ic i-swap"></span>
+      <select id="district-switcher" onchange="onDistrictSwitch()"></select>
     </div>
   </div>
   <div class="sidebar-nav">
     <div class="nav-label">Menu</div>
-    <div class="nav-item active" id="nav-create" onclick="showView('create')">
-      <span class="nav-icon">📋</span><span>Plan Meeting</span>
-    </div>
-    <div class="nav-item" id="nav-manage" onclick="showView('manage')">
-      <span class="nav-icon">⚙️</span><span>Manage Meetings</span>
-    </div>
-    <div class="nav-item" id="nav-list" onclick="showView('list')">
-      <span class="nav-icon">📋</span><span>My Meetings</span>
-    </div>
-    <div class="nav-item" id="nav-block" onclick="showView('block')" style="display:none;">
-      <span class="nav-icon">🏘️</span><span>Block Meetings</span>
-    </div>
-    <div class="nav-item" id="nav-district" onclick="showView('district')" style="display:none;">
-      <span class="nav-icon">🏢</span><span>District Meetings</span>
-    </div>
-    <div class="nav-item" id="nav-zone" onclick="showView('zone')" style="display:none;">
-      <span class="nav-icon">🧭</span><span>Zone Meetings</span>
-    </div>
-    <div class="nav-item" id="nav-state" onclick="showView('state')" style="display:none;">
-      <span class="nav-icon">🗺️</span><span>State Meetings</span>
-    </div>
+    <button type="button" class="nav-item active" id="nav-create" onclick="showView('create')">
+      <span class="ic i-plan"></span><span>Plan Meeting</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-manage" onclick="showView('manage')">
+      <span class="ic i-manage"></span><span>Manage Meetings</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-list" onclick="showView('list')">
+      <span class="ic i-list"></span><span>My Meetings</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-block" onclick="showView('block')" style="display:none;">
+      <span class="ic i-home"></span><span>Block Meetings</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-district" onclick="showView('district')" style="display:none;">
+      <span class="ic i-building"></span><span>District Meetings</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-zone" onclick="showView('zone')" style="display:none;">
+      <span class="ic i-map"></span><span>Zone Meetings</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-state" onclick="showView('state')" style="display:none;">
+      <span class="ic i-map"></span><span>State Meetings</span>
+    </button>
     <!-- Only for STAFF_ADMINS: shown when getDropdownData says canManageStaff.
          Called Admin, with a Lists tab, for those it also says canManageLists (10 Dec 2026). -->
-    <div class="nav-item" id="nav-staff" onclick="showView('staff')" style="display:none;">
-      <span class="nav-icon" id="nav-staff-icon">👤</span><span id="nav-staff-label">Staff Manage</span>
-    </div>
+    <button type="button" class="nav-item" id="nav-staff" onclick="showView('staff')" style="display:none;">
+      <span class="ic i-people" id="nav-staff-icon"></span><span id="nav-staff-label">Staff Manage</span>
+    </button>
     <!-- The analytics portal, shown inside the app (see showAnalytics) -->
-    <div class="nav-label" style="margin-top:10px;">Analytics</div>
-    <div class="nav-item" id="nav-an-overview" onclick="showAnalytics('overview')">
-      <span class="nav-icon">📊</span><span>Overview</span>
-    </div>
-    <div class="nav-item" id="nav-an-reports" onclick="showAnalytics('reports')">
-      <span class="nav-icon">🏢</span><span>District Reports</span>
-    </div>
-    <div class="nav-item" id="nav-an-perf" onclick="showAnalytics('perf')">
-      <span class="nav-icon">👥</span><span>Team Performance</span>
-    </div>
-    <div class="nav-item" id="nav-an-rel" onclick="showAnalytics('rel')">
-      <span class="nav-icon">🤝</span><span>Stakeholders</span>
-    </div>
-
+    <div class="nav-label">Analytics</div>
+    <button type="button" class="nav-item" id="nav-an-overview" onclick="showAnalytics('overview')">
+      <span class="ic i-chart"></span><span>Overview</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-an-reports" onclick="showAnalytics('reports')">
+      <span class="ic i-building"></span><span>District Reports</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-an-perf" onclick="showAnalytics('perf')">
+      <span class="ic i-people"></span><span>Team Performance</span>
+    </button>
+    <button type="button" class="nav-item" id="nav-an-rel" onclick="showAnalytics('rel')">
+      <span class="ic i-card"></span><span>Stakeholders</span>
+    </button>
   </div>
   <div class="sidebar-bottom">
-    <button class="btn-logout" onclick="logout()">🚪 Logout</button>
-    <div style="text-align:center;font-size:11px;color:#9CA3AF;margin-top:10px;">Version 1.25 &middot; 27 Dec 2026</div>
+    <button type="button" class="key btn-logout i-out" onclick="logout()">Logout</button>
+    <div class="version">Version 1.26 &middot; 27 Dec 2026</div>
   </div>
 </div>
 
 <!-- Main Content -->
 <div class="main-content">
   <div class="mob-overlay" id="mob-overlay" onclick="toggleSidebar()"></div>
-  <div class="topbar">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-      <img src="eg-logo.png"
-           style="height:24px;filter:brightness(0) invert(1);opacity:0.9;" onerror="this.style.display='none'" alt="EG">
-      <div>
-        <div class="topbar-title" id="topbar-title">Plan Your Meeting</div>
-        <div class="topbar-sub"   id="topbar-sub">Plan your upcoming meetings</div>
-      </div>
+  <div class="topbar" id="topbar">
+    <div class="scene" id="scene" aria-hidden="true"></div>
+    <div class="topbar-words">
+      <div class="hello" id="hello"></div>
+      <div class="topbar-title" id="topbar-title">Plan Your Meeting</div>
+      <div class="topbar-sub"   id="topbar-sub">Plan your upcoming meetings</div>
+      <div class="chips" id="chips"></div>
     </div>
     <!-- the same page on its own, at a link that can be shared -->
-    <a id="topbar-open" class="topbar-open" href="report.html" target="_blank" rel="noopener" style="display:none;"><span>Open in new tab</span> &#8599;</a>
+    <a id="topbar-open" class="topbar-open" href="report.html" target="_blank" rel="noopener" title="Open in new tab" style="display:none;"><span>Open in new tab</span><span class="ic i-open"></span></a>
   </div>
 
   <div class="content-area">
@@ -131,183 +124,195 @@
     <!-- View: Create Meeting -->
     <div id="view-create" class="view active">
       <div class="card">
-        <div class="card-title">📋 Plan Your Meeting</div>
-        <div id="edit-banner" style="display:none;font-size:13px;line-height:1.5;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 12px;margin-bottom:14px;">
-          <span>✏️ Editing this meeting:</span> <b id="edit-mid"></b>
-          <a href="#" onclick="cancelEdit();return false;" style="color:#7B1010;font-weight:600;margin-left:8px;">Cancel</a>
+        <div id="edit-banner" class="note-box" style="display:none;">
+          <span>Editing this meeting:</span> <b id="edit-mid"></b>
+          <a href="#" onclick="cancelEdit();return false;">Cancel</a>
         </div>
-        <div class="form-section-label">Meeting Type <span class="req">*</span></div>
+        <div class="form-section-label"><span>Meeting Type</span> <span class="req">*</span></div>
         <div class="mtg-type-grid">
-          <div class="mtg-type-card" data-val="One-on-One" onclick="setMeetingType('One-on-One', this)">
-            <div class="mtc-icon">👤</div><div class="mtc-name">One-on-One</div>
-          </div>
-          <div class="mtg-type-card" data-val="Group/Joint Meeting" onclick="setMeetingType('Group/Joint Meeting', this)">
-            <div class="mtc-icon">👥</div><div class="mtc-name">Group/Joint Meeting</div>
-          </div>
-          <div class="mtg-type-card" data-val="Field Visit" onclick="setMeetingType('Field Visit', this)">
-            <div class="mtc-icon">🌾</div><div class="mtc-name">Field Visit</div>
-          </div>
+          <button type="button" class="mtg-type-card" data-val="One-on-One" onclick="setMeetingType('One-on-One', this)">
+            <span class="art one"></span><span class="mtc-name">One-on-One</span>
+          </button>
+          <button type="button" class="mtg-type-card" data-val="Group/Joint Meeting" onclick="setMeetingType('Group/Joint Meeting', this)">
+            <span class="art group"></span><span class="mtc-name">Group/Joint Meeting</span>
+          </button>
+          <button type="button" class="mtg-type-card" data-val="Field Visit" onclick="setMeetingType('Field Visit', this)">
+            <span class="art field"></span><span class="mtc-name">Field Visit</span>
+          </button>
         </div>
-        <!-- District selector - every role picks which district this meeting is for.
-             Visible from the start (with a loading placeholder) so the form does not
-             shuffle a second or two after login, when the list finally arrives. -->
-        <div class="form-row" id="plan-district-row" style="margin-top:14px;">
-          <div class="field full">
-            <label>Meeting District <span class="req">*</span>
-              <span style="color:#9CA3AF;font-weight:400;font-size:11px;">Which district is this meeting in?</span>
-            </label>
-            <select id="plan-district">
-              <option value="">- Select District -</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row" style="margin-top:14px;">
-          <div class="field">
-            <label>Meeting Date <span class="req">*</span></label>
-            <input type="date" id="meetingDate">
-          </div>
-          <div class="field">
-            <label>Meeting Time <span class="req">*</span> <span style="color:#9CA3AF;font-weight:400">(Approx)</span></label>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <select id="mt-h" style="width:66px;"><option value="">HH</option></select>
-              <span style="font-weight:700;font-size:15px;color:#374151;">:</span>
-              <select id="mt-m" style="width:66px;"><option value="">MM</option></select>
-              <select id="mt-ap" style="width:72px;"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
-            </div>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field full">
-            <label>Duration</label>
-            <div class="duration-group">
-              <button type="button" class="dur-btn" data-val="30 min" onclick="setDuration('30 min', this)">30 min</button>
-              <button type="button" class="dur-btn" data-val="1 hr" onclick="setDuration('1 hr', this)">1 hr</button>
-              <button type="button" class="dur-btn" data-val="2 hr" onclick="setDuration('2 hr', this)">2 hr</button>
-              <button type="button" class="dur-btn" data-val="Half Day" onclick="setDuration('Half Day', this)">Half Day</button>
-              <button type="button" class="dur-btn" data-val="Full Day" onclick="setDuration('Full Day', this)">Full Day</button>
-            </div>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field full">
-            <label>Stakeholder Type (Department) <span class="req">*</span></label>
-            <select id="stakeholderType">
-              <option value="">Loading...</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field">
-            <label>Stakeholder Post <span class="req">*</span></label>
-            <select id="adhikariPost" onchange="onPostChange()">
-              <option value="">Loading...</option>
-            </select>
-            <div id="row-other-post" style="display:none; margin-top:10px;">
-              <label>Other (Specify Post) <span class="req">*</span></label>
-              <input type="text" id="otherPost" placeholder="Enter stakeholder's designation...">
-            </div>
-          </div>
-          <div class="field">
-            <label>Stakeholder Name <span class="req">*</span></label>
-            <input type="text" id="adhikariName" placeholder="Enter stakeholder's name">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field full">
-            <div class="met-line" id="met-line"></div>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field full">
-            <label>Stakeholder Block <span style="color:#9CA3AF;font-weight:400">(optional)</span></label>
-            <select id="adhikariBlock">
-              <option value="">Not applicable / district level</option>
-            </select>
-            <div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Fill this for block level officials like CBEO, ACBEO or CDPO, since each block has its own.</div>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field full">
-            <label>Meeting Purpose <span class="req">*</span></label>
-            <select id="meetingPurpose" onchange="onPurposeChange()">
-              <option value="">Loading...</option>
-            </select>
-            <div id="row-other-purpose" style="display:none; margin-top:10px;">
-              <label>Other (Specify Purpose) <span class="req">*</span></label>
-              <input type="text" id="otherPurpose" placeholder="Describe the meeting purpose...">
-            </div>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field full">
-            <label>Meeting Agenda <span class="req">*</span></label>
-            <textarea id="meetingAgenda" placeholder="What do you want out of this meeting? For example: ask for block-wise enrolment data, get permission to identify preraks in the block"></textarea>
-            <div class="char-note" id="cc-meetingAgenda"></div>
-            <div style="margin-top:10px;" id="docs-row">
-              <label style="display:block;margin-bottom:6px;">Meeting Documents <span style="color:#9CA3AF;font-weight:400">(optional)</span>
-                <span style="color:#9CA3AF;font-weight:400;font-size:11px;">PDF / Word / Excel / PPT only - up to 5 files, 5MB each. (Photos go in the Conduct step.)</span>
+
+        <div class="fsec">
+          <div class="fsec-h"><span class="ic i-clock"></span><span>When and where</span></div>
+          <!-- District selector - every role picks which district this meeting is for.
+               Visible from the start (with a loading placeholder) so the form does not
+               shuffle a second or two after login, when the list finally arrives. -->
+          <div class="form-row" id="plan-district-row">
+            <div class="field full">
+              <label>Meeting District <span class="req">*</span>
+                <span class="opt">Which district is this meeting in?</span>
               </label>
-              <input type="file" id="meetingDocs" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-                     onchange="onDocsSelect(this)"
-                     style="font-size:13px;border:1.5px dashed #D1D5DB;border-radius:8px;padding:8px;width:100%;background:#F9FAFB;cursor:pointer;">
-              <div id="docs-list" style="margin-top:6px;font-size:12px;color:#374151;"></div>
+              <select id="plan-district">
+                <option value="">- Select District -</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Meeting Date <span class="req">*</span></label>
+              <input type="date" id="meetingDate">
+            </div>
+            <div class="field">
+              <label>Meeting Time <span class="req">*</span> <span class="opt">(Approx)</span></label>
+              <div class="time-pick">
+                <select id="mt-h"><option value="">HH</option></select>
+                <span>:</span>
+                <select id="mt-m"><option value="">MM</option></select>
+                <select id="mt-ap"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field full">
+              <label>Duration</label>
+              <div class="duration-group">
+                <button type="button" class="key dur-btn" data-val="30 min" onclick="setDuration('30 min', this)">30 min</button>
+                <button type="button" class="key dur-btn" data-val="1 hr" onclick="setDuration('1 hr', this)">1 hr</button>
+                <button type="button" class="key dur-btn" data-val="2 hr" onclick="setDuration('2 hr', this)">2 hr</button>
+                <button type="button" class="key dur-btn" data-val="Half Day" onclick="setDuration('Half Day', this)">Half Day</button>
+                <button type="button" class="key dur-btn" data-val="Full Day" onclick="setDuration('Full Day', this)">Full Day</button>
+              </div>
             </div>
           </div>
         </div>
-        <div class="form-divider"></div>
-        <div class="form-section-label" style="display:flex;align-items:center;gap:10px;">
-          <span>👥 Accompanying Colleagues</span>
-          <button class="btn-plus" id="btn-colleague-picker" onclick="toggleColleaguePicker()">+</button>
+
+        <div class="fsec">
+          <div class="fsec-h"><span class="ic i-person"></span><span>Who are you meeting?</span></div>
+          <div class="form-row">
+            <div class="field full">
+              <label>Stakeholder Type (Department) <span class="req">*</span></label>
+              <select id="stakeholderType">
+                <option value="">Loading...</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Stakeholder Post <span class="req">*</span></label>
+              <select id="adhikariPost" onchange="onPostChange()">
+                <option value="">Loading...</option>
+              </select>
+              <div id="row-other-post" class="row-gap" style="display:none;">
+                <label>Other (Specify Post) <span class="req">*</span></label>
+                <input type="text" id="otherPost" placeholder="Enter stakeholder's designation...">
+              </div>
+            </div>
+            <div class="field">
+              <label>Stakeholder Name <span class="req">*</span></label>
+              <input type="text" id="adhikariName" placeholder="Enter stakeholder's name">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field full">
+              <div class="met-line" id="met-line"></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field full">
+              <label>Stakeholder Block <span class="opt">(optional)</span></label>
+              <select id="adhikariBlock">
+                <option value="">Not applicable / district level</option>
+              </select>
+              <div class="hint">Fill this for block level officials like CBEO, ACBEO or CDPO, since each block has its own.</div>
+            </div>
+          </div>
         </div>
-        <div id="colleague-picker" class="colleague-picker" style="display:none;">
-          <div class="picker-header">
-            <span>Tap a name to add or remove. You can pick more than one:</span>
-            <button onclick="toggleColleaguePicker()" style="background:none;border:none;cursor:pointer;font-size:16px;color:#6B7280;">✕</button>
+
+        <div class="fsec">
+          <div class="fsec-h"><span class="ic i-aim"></span><span>What for?</span></div>
+          <div class="form-row">
+            <div class="field full">
+              <label>Meeting Purpose <span class="req">*</span></label>
+              <select id="meetingPurpose" onchange="onPurposeChange()">
+                <option value="">Loading...</option>
+              </select>
+              <div id="row-other-purpose" class="row-gap" style="display:none;">
+                <label>Other (Specify Purpose) <span class="req">*</span></label>
+                <input type="text" id="otherPurpose" placeholder="Describe the meeting purpose...">
+              </div>
+            </div>
           </div>
-          <div style="padding:8px 10px;border-bottom:1px solid #E5E7EB;background:#F9FAFB;">
-            <input type="text" id="colleague-search" placeholder="🔍  Search by name..." oninput="filterColleagues(this.value)"
-              style="width:100%;border:1.5px solid #E5E7EB;border-radius:7px;padding:8px 12px;font-size:13px;outline:none;background:#fff;">
+          <div class="form-row">
+            <div class="field full">
+              <label>Meeting Agenda <span class="req">*</span></label>
+              <textarea id="meetingAgenda" placeholder="What do you want out of this meeting? For example: ask for block-wise enrolment data, get permission to identify preraks in the block"></textarea>
+              <div class="char-note" id="cc-meetingAgenda"></div>
+            </div>
           </div>
-          <div id="colleague-list"><div style="padding:12px;color:#9CA3AF;font-size:13px;">Loading...</div></div>
+          <div class="form-row" id="docs-row">
+            <div class="field full">
+              <label>Meeting Documents <span class="opt">(optional)</span></label>
+              <input type="file" id="meetingDocs" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                     onchange="onDocsSelect(this)">
+              <div class="hint">PDF / Word / Excel / PPT only - up to 5 files, 5MB each. (Photos go in the Conduct step.)</div>
+              <div id="docs-list" class="docs-list"></div>
+            </div>
+          </div>
         </div>
-        <div class="form-row">
-          <div class="field">
-            <label>Colleague Names</label>
-            <input type="text" id="colleagueName" placeholder="Pick from the list, or type names separated by commas">
+
+        <div class="fsec">
+          <div class="fsec-h"><span class="ic i-people"></span><span>Accompanying Colleagues</span>
+            <button type="button" class="key btn-plus i-plus" id="btn-colleague-picker" onclick="toggleColleaguePicker()" title="Pick from the list"></button>
           </div>
-          <div class="field">
-            <label>Designations</label>
-            <input type="text" id="colleaguePost" placeholder="Filled in from the list">
+          <div id="colleague-picker" class="colleague-picker" style="display:none;">
+            <div class="picker-header">
+              <span>Tap a name to add or remove. You can pick more than one:</span>
+              <button type="button" class="modal-close" onclick="toggleColleaguePicker()" title="Close"><span class="ic i-x"></span></button>
+            </div>
+            <div class="picker-search">
+              <input type="text" id="colleague-search" placeholder="Search by name..." oninput="filterColleagues(this.value)">
+            </div>
+            <div id="colleague-list"><div class="colleague-none">Loading...</div></div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Colleague Names</label>
+              <input type="text" id="colleagueName" placeholder="Pick from the list, or type names separated by commas">
+            </div>
+            <div class="field">
+              <label>Designations</label>
+              <input type="text" id="colleaguePost" placeholder="Filled in from the list">
+            </div>
           </div>
         </div>
-        <div class="form-divider"></div>
+
         <div class="submit-bar">
-          <button class="btn-reset" onclick="resetForm()">Reset</button>
-          <button class="btn-submit" id="btn-submit" onclick="submitMeeting()">Save Meeting Plan</button>
-          <div id="save-slow-note" style="display:none;margin-top:10px;font-size:13px;line-height:1.5;color:#92400E;background:#FEF3C7;border:1px solid #FDE68A;border-radius:8px;padding:10px 12px;"></div>
+          <button type="button" class="key i-again" onclick="resetForm()">Reset</button>
+          <button type="button" class="key solid i-calok" id="btn-submit" onclick="submitMeeting()">Save Meeting Plan</button>
+          <div id="save-slow-note" class="note-box warn" style="display:none;"></div>
           <div id="plan-draft-note" style="display:none;"></div>
         </div>
       </div>
+      <!-- The meeting as a ticket, filling in as the form is written. Shown where
+           the screen has room beside the form (see paintPlanTicket). -->
+      <div class="plan-side" id="plan-side"></div>
     </div>
 
     <!-- View: Manage Meetings -->
     <div id="view-manage" class="view">
       <!-- The officer's own month. Leadership can see all of this; the person
            doing the work could not see any of it. -->
-      <div class="card" id="my-month-card" style="display:none;margin-bottom:14px;">
-        <div class="card-title" style="background:#1F4E79;">📈 My Month</div>
-        <div id="my-month" style="padding:14px 16px;"></div>
+      <div class="card" id="my-month-card" style="display:none;">
+        <div class="card-title"><span class="tile n"><span class="ic i-chart"></span></span><span>My Month</span></div>
+        <div id="my-month"></div>
       </div>
 
       <div class="card">
-        <div class="card-title" style="background:#B45309;">⚙️ Manage Meetings</div>
         <div id="manage-content">
-          <div class="empty-state"><div class="empty-icon">⏳</div><p>Loading...</p></div>
+          <div class="empty-state"><div class="camel"></div><p>Loading...</p></div>
         </div>
       </div>
     </div>
 
-    <!-- Action Modal -->
     <!-- Staff Manage: add / edit / remove one person -->
     <div id="staff-overlay" class="modal-overlay" style="display:none;" onclick="stClose()"></div>
     <div id="staff-modal" class="modal-box" style="display:none;">
@@ -316,7 +321,7 @@
           <div class="modal-title" id="st-m-title">Add Staff</div>
           <div class="modal-sub"   id="st-m-sub"></div>
         </div>
-        <button class="modal-close" onclick="stClose()">✕</button>
+        <button type="button" class="modal-close" onclick="stClose()" title="Close"><span class="ic i-x"></span></button>
       </div>
       <div class="modal-body">
         <div id="st-form">
@@ -360,98 +365,99 @@
           </div>
           <div class="form-row" id="st-addl-row" style="display:none;">
             <div class="field full">
-              <label>Additional Districts <span style="color:#9CA3AF;font-weight:400">(optional)</span></label>
+              <label>Additional Districts <span class="opt">(optional)</span></label>
               <div id="st-f-addl" class="st-checks"></div>
             </div>
           </div>
           <div id="st-f-alert" class="alert alert-error"></div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap;">
-            <button class="btn-reset" onclick="stClose()">Cancel</button>
-            <button class="btn-submit" id="st-f-save" onclick="stSave()" style="padding:10px 24px;">Save</button>
+          <div class="row-end">
+            <button type="button" class="key" onclick="stClose()">Cancel</button>
+            <button type="button" class="key solid i-ok" id="st-f-save" onclick="stSave()">Save</button>
           </div>
         </div>
         <div id="st-remove" style="display:none;">
-          <p id="st-r-who" style="font-size:14px;margin:0 0 10px;color:#111827;"></p>
-          <p style="font-size:12.5px;color:#6B7280;margin:0 0 14px;">Their sign-in stops at once. Their meetings stay as they are, and their row is kept in the Removed Staff tab of the sheet.</p>
-          <label>Reason <span style="color:#9CA3AF;font-weight:400">(optional)</span></label>
+          <p id="st-r-who" class="ask"></p>
+          <p class="ls-note">Their sign-in stops at once. Their meetings stay as they are, and their row is kept in the Removed Staff tab of the sheet.</p>
+          <label>Reason <span class="opt">(optional)</span></label>
           <input type="text" id="st-r-reason" maxlength="300" placeholder="e.g. Left the organisation">
-          <div id="st-r-alert" class="alert alert-error" style="margin-top:12px;"></div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;">
-            <button class="btn-reset" onclick="stClose()">Cancel</button>
-            <button class="btn-submit" id="st-r-btn" onclick="stRemove()" style="padding:10px 24px;background:#B91C1C;">🗑 Remove</button>
+          <div id="st-r-alert" class="alert alert-error row-gap"></div>
+          <div class="row-end">
+            <button type="button" class="key" onclick="stClose()">Cancel</button>
+            <button type="button" class="key solid red i-bin" id="st-r-btn" onclick="stRemove()">Remove</button>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- Action Modal: what happened to one planned meeting -->
     <div id="action-overlay" class="modal-overlay" style="display:none;" onclick="closeActionModal()"></div>
-    <div id="action-modal" class="modal-box" style="display:none;max-width:500px;">
+    <div id="action-modal" class="modal-box" style="display:none;">
       <div class="modal-header">
         <div>
           <div class="modal-title" id="modal-mtg-title">Meeting</div>
           <div class="modal-sub"   id="modal-mtg-sub"></div>
         </div>
-        <button class="modal-close" onclick="closeActionModal()">✕</button>
+        <button type="button" class="modal-close" onclick="closeActionModal()" title="Close"><span class="ic i-x"></span></button>
       </div>
       <div class="modal-body">
         <!-- Options -->
         <div id="mphase-options">
-          <div class="form-section-label" style="margin-bottom:12px;">What was the outcome of this meeting?</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
-            <div class="action-opt-card" onclick="setModalPhase('conduct')" style="border-color:#16A34A;">
-              <div class="aoc-icon">✅</div>
-              <div class="aoc-label" style="color:#166534;">Meeting Conducted</div>
-              <div class="aoc-sub">Mark as Done</div>
-            </div>
-            <div class="action-opt-card" onclick="setModalPhase('postpone')" style="border-color:#D97706;">
-              <div class="aoc-icon">📅</div>
-              <div class="aoc-label" style="color:#92400E;">Postponed</div>
-              <div class="aoc-sub">Reschedule</div>
-            </div>
-            <div class="action-opt-card" onclick="setModalPhase('cancel')" style="border-color:#DC2626;">
-              <div class="aoc-icon">❌</div>
-              <div class="aoc-label" style="color:#991B1B;">Not Conducted</div>
-              <div class="aoc-sub">No Conduct</div>
-            </div>
+          <div class="form-section-label">What was the outcome of this meeting?</div>
+          <div class="outcome-keys">
+            <button type="button" class="action-opt-card" onclick="setModalPhase('conduct')">
+              <span class="aoc-icon"><span class="ic i-ok"></span></span>
+              <span class="aoc-label">Meeting Conducted</span>
+              <span class="aoc-sub">Mark as Done</span>
+            </button>
+            <button type="button" class="action-opt-card wait" onclick="setModalPhase('postpone')">
+              <span class="aoc-icon"><span class="ic i-cal"></span></span>
+              <span class="aoc-label">Postponed</span>
+              <span class="aoc-sub">Reschedule</span>
+            </button>
+            <button type="button" class="action-opt-card no" onclick="setModalPhase('cancel')">
+              <span class="aoc-icon"><span class="ic i-no"></span></span>
+              <span class="aoc-label">Not Conducted</span>
+              <span class="aoc-sub">No Conduct</span>
+            </button>
           </div>
-          <div id="delete-meeting-row" style="border-top:1px solid #F3F4F6;padding-top:10px;text-align:right;">
-            <button onclick="editMeetingRow()" style="background:none;border:1px solid #BFDBFE;color:#1D4ED8;font-size:12px;cursor:pointer;border-radius:6px;padding:5px 12px;font-weight:600;margin-right:6px;">✏️ Edit Meeting</button>
-            <button onclick="deleteMeetingRow()" style="background:none;border:1px solid #FECACA;color:#DC2626;font-size:12px;cursor:pointer;border-radius:6px;padding:5px 12px;font-weight:600;">Delete Meeting</button>
+          <div id="delete-meeting-row" class="own-row">
+            <button type="button" class="key sm blue-ink i-edit" onclick="editMeetingRow()">Edit Meeting</button>
+            <button type="button" class="key sm red-ink i-bin" onclick="deleteMeetingRow()">Delete Meeting</button>
           </div>
         </div>
 
         <!-- Conduct form -->
         <div id="mphase-conduct" style="display:none;">
-          <button class="modal-back-btn" onclick="setModalPhase('options')">← Back</button>
-          <div class="form-section-label" style="margin-bottom:12px;color:#166534;">✅ Conduct Details</div>
+          <button type="button" class="key bare i-left" onclick="setModalPhase('options')">Back</button>
+          <div class="form-section-label">Conduct Details</div>
           <div class="form-row">
             <div class="field">
               <label>Conduct Date <span class="req">*</span>
-                <span style="color:#9CA3AF;font-weight:400;font-size:11px;">the day it actually happened</span>
+                <span class="opt">the day it actually happened</span>
               </label>
               <input type="date" id="c-date">
             </div>
             <div class="field">
-              <label>Conduct Time <span style="color:#9CA3AF;font-weight:400">(optional)</span></label>
-              <div style="display:flex;align-items:center;gap:5px;">
-                <select id="ct-h" style="width:62px;"><option value="">HH</option></select>
-                <span style="font-weight:700;font-size:14px;color:#374151;">:</span>
-                <select id="ct-m" style="width:62px;"><option value="">MM</option></select>
-                <select id="ct-ap" style="width:68px;"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
+              <label>Conduct Time <span class="opt">(optional)</span></label>
+              <div class="time-pick">
+                <select id="ct-h"><option value="">HH</option></select>
+                <span>:</span>
+                <select id="ct-m"><option value="">MM</option></select>
+                <select id="ct-ap"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
               </div>
             </div>
           </div>
           <div class="form-row">
             <div class="field full">
               <div class="vn-bar" id="vn-bar" style="display:none;">
-                <button type="button" class="vn-btn" id="vn-btn" onclick="vnToggle()">🎤 Speak instead of typing</button>
+                <button type="button" class="key vn-btn i-mic" id="vn-btn" onclick="vnToggle()">Speak instead of typing</button>
                 <span class="vn-status" id="vn-status"></span>
               </div>
               <!-- Always shown, even where the button above is hidden: dictation
                    on the phone's own keyboard works everywhere, types exactly
                    what was said, and most people already use it in WhatsApp. -->
               <div class="vn-kbd">Or tap the 🎤 on your phone's keyboard inside any box, and it will type what you say, just as it does in WhatsApp.</div>
-              <div class="vn-note" id="vn-note" style="display:none;"></div>
+              <div class="note-box vn-note" id="vn-note" style="display:none;"></div>
               <details class="vn-heard" id="vn-heard" style="display:none;">
                 <summary>What the AI heard</summary>
                 <div id="vn-heard-text"></div>
@@ -470,12 +476,12 @@
               <label>2. What did the official say or agree to? <span class="req">*</span></label>
               <textarea id="c-kp-said" rows="2" placeholder="CBEO agreed to share block-wise enrolment data by 15th"></textarea>
               <div class="char-note" id="cc-c-kp-said"></div>
-              <div style="font-size:11px;color:#9CA3AF;margin-top:4px;">This is the most useful line. It is what lets the system remind you of pending commitments later.</div>
+              <div class="hint">This is the most useful line. It is what lets the system remind you of pending commitments later.</div>
             </div>
           </div>
           <div class="form-row">
             <div class="field full">
-              <label>3. What needs to be done next? <span style="color:#9CA3AF;font-weight:400">(optional)</span></label>
+              <label>3. What needs to be done next? <span class="opt">(optional)</span></label>
               <textarea id="c-kp-next" rows="2" placeholder="Collect the data and share the summary with the district team"></textarea>
             </div>
           </div>
@@ -492,15 +498,15 @@
                 <option value="Nothing">Nothing concrete yet</option>
                 <option value="Other">Other (please specify)</option>
               </select>
-              <input type="text" id="c-outcome-other" maxlength="300" placeholder="What came out of it, in a few words" style="display:none;margin-top:8px;">
-              <div style="font-size:11px;color:#9CA3AF;margin-top:4px;">Answer honestly. A courtesy visit is a normal and useful part of the work, and marking it as one is not a poor result.</div>
+              <input type="text" id="c-outcome-other" class="row-gap" maxlength="300" placeholder="What came out of it, in a few words" style="display:none;">
+              <div class="hint">Answer honestly. A courtesy visit is a normal and useful part of the work, and marking it as one is not a poor result.</div>
             </div>
           </div>
-          <div id="c-kp-hint" style="display:none;font-size:12px;color:#9a5b0e;background:#FEF7ED;border:1px solid #FDE68A;border-radius:8px;padding:8px 12px;margin-bottom:12px;"></div>
+          <div id="c-kp-hint" class="note-box warn" style="display:none;"></div>
           <div class="form-row">
             <div class="field full">
-              <label>Meeting Photos <span style="color:#9CA3AF;font-weight:400">(optional)</span>
-                <span style="color:#9CA3AF;font-weight:400;font-size:11px;">Up to 5. You can capture directly from your camera.</span>
+              <label>Meeting Photos <span class="opt">(optional)</span>
+                <span class="opt">Up to 5. You can capture directly from your camera.</span>
               </label>
               <div class="photo-grid" id="photo-grid"></div>
               <input type="file" id="ph-inp-1" accept="image/*" style="display:none;" onchange="onPhotoSelect(1,this)">
@@ -511,69 +517,66 @@
             </div>
           </div>
           <!-- Follow-up -->
-          <div style="margin-bottom:12px;">
-            <label class="fu-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;">
-              <input type="checkbox" id="c-fu-toggle" onchange="toggleFollowUp(this)"
-                     style="width:16px;height:16px;accent-color:#1D4ED8;cursor:pointer;">
-              <span style="font-size:13px;font-weight:600;color:#1D4ED8;">📅 Schedule a Follow-up Meeting?</span>
-            </label>
-          </div>
-          <div id="c-fu-section" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:12px 14px;margin-bottom:12px;">
-            <div style="font-size:11px;font-weight:700;color:#1D4ED8;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px;">Follow-up Meeting Details</div>
+          <label class="check blue">
+            <input type="checkbox" id="c-fu-toggle" onchange="toggleFollowUp(this)">
+            <span class="ic i-cal"></span><span>Schedule a Follow-up Meeting?</span>
+          </label>
+          <div id="c-fu-section" class="fu-box" style="display:none;">
+            <div class="form-section-label">Follow-up Meeting Details</div>
             <div class="form-row">
               <div class="field">
                 <label>Follow-up Date <span class="req">*</span></label>
                 <input type="date" id="c-fu-date">
               </div>
               <div class="field">
-                <label>Follow-up Time <span style="color:#9CA3AF;font-weight:400">(optional)</span></label>
-                <div style="display:flex;align-items:center;gap:5px;">
-                  <select id="cft-h" style="width:62px;"><option value="">HH</option></select>
-                  <span style="font-weight:700;font-size:14px;color:#374151;">:</span>
-                  <select id="cft-m" style="width:62px;"><option value="">MM</option></select>
-                  <select id="cft-ap" style="width:68px;"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
+                <label>Follow-up Time <span class="opt">(optional)</span></label>
+                <div class="time-pick">
+                  <select id="cft-h"><option value="">HH</option></select>
+                  <span>:</span>
+                  <select id="cft-m"><option value="">MM</option></select>
+                  <select id="cft-ap"><option value="">--</option><option value="AM">AM</option><option value="PM">PM</option></select>
                 </div>
               </div>
             </div>
-            <div style="font-size:11px;color:#6B7280;">A new meeting will be created with the same stakeholder. It will receive a new Meeting ID linked to this one.</div>
+            <div class="hint">A new meeting will be created with the same stakeholder. It will receive a new Meeting ID linked to this one.</div>
           </div>
           <div id="conduct-alert" class="alert alert-error"></div>
-          <label class="fu-label" style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;">
-            <input type="checkbox" id="c-make-mom" onchange="onMomToggle()" style="width:16px;height:16px;">
-            <span style="font-size:13px;font-weight:600;color:#374151;">Also create the MoM document</span>
+          <label class="check">
+            <input type="checkbox" id="c-make-mom" onchange="onMomToggle()">
+            <span class="ic i-doc"></span><span>Also create the MoM document</span>
           </label>
-          <div style="font-size:11px;color:#6B7280;margin-left:24px;">Tick this for a meeting that needs a written record to share. It adds a few seconds to saving.</div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
-            <button class="btn-reset" onclick="closeActionModal()">Cancel</button>
-            <button class="btn-submit" id="conduct-submit-btn" onclick="submitConduct()" style="padding:10px 24px;background:#166534;font-size:13px;">💾 Save Meeting</button>
+          <div class="hint">Tick this for a meeting that needs a written record to share. It adds a few seconds to saving.</div>
+          <div class="row-end">
+            <button type="button" class="key" onclick="closeActionModal()">Cancel</button>
+            <button type="button" class="key solid green i-ok" id="conduct-submit-btn" onclick="submitConduct()">Save Meeting</button>
           </div>
         </div>
 
         <!-- Postpone form -->
         <div id="mphase-postpone" style="display:none;">
-          <button class="modal-back-btn" onclick="setModalPhase('options')">← Back</button>
-          <div class="form-section-label" style="margin-bottom:12px;color:#92400E;">📅 Postpone Meeting</div>
+          <button type="button" class="key bare i-left" onclick="setModalPhase('options')">Back</button>
+          <div class="form-section-label">Postpone Meeting</div>
           <div class="form-row">
             <div class="field">
               <label>New Date <span class="req">*</span></label>
               <input type="date" id="p-newdate">
             </div>
             <div class="field">
-              <label>Reason <span style="color:#9CA3AF;font-weight:400">(optional)</span></label>
+              <label>Reason <span class="opt">(optional)</span></label>
               <input type="text" id="p-reason" placeholder="Reason for postponement">
             </div>
           </div>
           <div id="postpone-alert" class="alert alert-error"></div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
-            <button class="btn-reset" onclick="closeActionModal()">Cancel</button>
-            <button class="btn-submit" id="postpone-submit-btn" onclick="submitPostpone()" style="padding:10px 24px;background:#B45309;">📅 Postpone</button>
+          <div class="row-end">
+            <button type="button" class="key" onclick="closeActionModal()">Cancel</button>
+            <button type="button" class="key solid amber i-cal" id="postpone-submit-btn" onclick="submitPostpone()">Postpone</button>
           </div>
         </div>
 
         <!-- Cancel form -->
         <div id="mphase-cancel" style="display:none;">
-          <button class="modal-back-btn" onclick="setModalPhase('options')">← Back</button>
-          <div class="form-section-label" style="margin-bottom:12px;color:#991B1B;">❌ No Conduct</div>
+          <button type="button" class="key bare i-left" onclick="setModalPhase('options')">Back</button>
+          <div class="form-section-label">No Conduct</div>
           <div class="form-row">
             <div class="field full">
               <label>Reason <span class="req">*</span></label>
@@ -581,35 +584,33 @@
             </div>
           </div>
           <div id="cancel-alert" class="alert alert-error"></div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
-            <button class="btn-reset" onclick="closeActionModal()">Back</button>
-            <button class="btn-submit" id="cancel-submit-btn" onclick="submitCancel()" style="padding:10px 24px;background:#DC2626;">❌ Mark as No Conduct</button>
+          <div class="row-end">
+            <button type="button" class="key" onclick="closeActionModal()">Back</button>
+            <button type="button" class="key solid red i-no" id="cancel-submit-btn" onclick="submitCancel()">Mark as No Conduct</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Success Modal -->
+    <!-- Success box: the meeting as a ticket, stamped. The head and the ticket are
+         filled for whichever it is (showSuccessPart); below them one part for a
+         held meeting (showConductSuccess fills it) and one for a plan. -->
     <div id="success-overlay" class="modal-overlay" style="display:none;"></div>
-    <div id="success-modal" class="modal-box" style="display:none;max-width:420px;">
-      <div class="modal-header" style="background:#166534;">
-        <div>
-          <div class="modal-title" id="success-title">Meeting Plan Saved!</div>
-          <div class="modal-sub" id="success-mtg-id">ID:</div>
+    <div id="success-modal" class="ok-sheet" style="display:none;">
+      <div class="ok-box">
+        <div class="ok-head">
+          <div class="ok-title" id="success-title"></div>
+          <div class="ok-sub" id="success-sub"></div>
         </div>
-        <button class="modal-close" onclick="closeSuccessModal()">✕</button>
-      </div>
-      <!-- one part for a held meeting (showConductSuccess fills it), one for a plan -->
-      <div class="modal-body" id="success-conduct" style="display:none;text-align:center;padding:28px 20px;"></div>
-      <div class="modal-body" id="success-plan" style="text-align:center;padding:28px 20px;">
-        <div style="font-size:44px;margin-bottom:12px;">✅</div>
-        <p style="font-size:15px;font-weight:600;color:#166534;margin-bottom:8px;">Meeting has been planned successfully!</p>
-        <p style="font-size:13px;color:#6B7280;margin-bottom:24px;">This meeting will appear in Manage Meetings.</p>
-        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-          <button class="btn-reset" onclick="closeSuccessModal()">Close</button>
-          <button class="btn-submit" id="success-conduct-btn" onclick="conductFromSuccess()" style="display:none;padding:10px 24px;font-size:13px;background:#166534;">✅ It has already happened: record it now</button>
-          <button class="btn-submit" onclick="goToManageFromSuccess()" style="padding:10px 24px;font-size:13px;background:#B45309;">⚙️ Manage Meeting</button>
-          <button class="btn-submit" onclick="newMeetingFromSuccess()" style="padding:10px 24px;font-size:13px;">+ New Meeting</button>
+        <div id="success-ticket"></div>
+        <div id="success-conduct" style="display:none;"></div>
+        <div id="success-plan">
+          <div class="ok-btns">
+            <button type="button" class="key solid green i-ok wide" id="success-conduct-btn" onclick="conductFromSuccess()" style="display:none;">It has already happened: record it now</button>
+            <button type="button" class="key gold i-manage" onclick="goToManageFromSuccess()">Manage Meeting</button>
+            <button type="button" class="key gold i-plus" onclick="newMeetingFromSuccess()">New Meeting</button>
+            <button type="button" class="key dark wide" onclick="closeSuccessModal()">Close</button>
+          </div>
         </div>
       </div>
     </div>
@@ -620,43 +621,41 @@
     <!-- View: My Meetings -->
     <div id="view-list" class="view">
       <div class="card">
-        <div class="card-title" style="background:#166534;">📋 My Meetings</div>
-
         <!-- Month Navigation -->
-        <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 14px;">
-          <button onclick="mymPrevMonth()" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8592;</button>
-          <span id="mym-month-label" style="font-weight:700;font-size:15px;color:#111827;min-width:130px;text-align:center;"></span>
-          <button onclick="mymNextMonth()" id="mym-next-btn" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8594;</button>
+        <div class="month-nav">
+          <button type="button" class="key i-left" onclick="mymPrevMonth()" title="Previous month"></button>
+          <span id="mym-month-label"></span>
+          <button type="button" class="key i-right" onclick="mymNextMonth()" id="mym-next-btn" title="Next month"></button>
         </div>
 
         <!-- Search + Download -->
-        <div class="rep-search-bar">
+        <div class="filters">
           <input type="text" id="rep-search" placeholder="Search stakeholder, purpose, meeting ID..." oninput="mymRender()">
-          <button class="btn-dl" onclick="mymCSV()">&#8595; Download CSV</button>
+          <button type="button" class="key btn-dl i-save" onclick="mymCSV()">Download CSV</button>
         </div>
-        <div id="rep-count" style="font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
+        <div id="rep-count" class="count"></div>
 
         <div id="reports-content">
-          <div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>
+          <div class="empty-state"><div class="camel"></div><p>Loading...</p></div>
         </div>
       </div>
     </div>
 
-    <!-- View: District Meetings (District role only) -->
+    <!-- View: District Meetings (District role), and Block Meetings (Field role) -->
     <div id="view-district" class="view">
       <div class="card">
-        <div class="card-title" style="background:#1D4ED8;" id="dm-title">🏢 District Meetings</div>
+        <div class="list-place"><span class="ic i-pin"></span><span id="dm-title"></span></div>
 
         <!-- Month Navigation -->
-        <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 14px;">
-          <button onclick="dmPrevMonth()" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8592;</button>
-          <span id="dm-month-label" style="font-weight:700;font-size:15px;color:#111827;min-width:130px;text-align:center;"></span>
-          <button onclick="dmNextMonth()" id="dm-next-btn" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8594;</button>
+        <div class="month-nav">
+          <button type="button" class="key i-left" onclick="dmPrevMonth()" title="Previous month"></button>
+          <span id="dm-month-label"></span>
+          <button type="button" class="key i-right" onclick="dmNextMonth()" id="dm-next-btn" title="Next month"></button>
         </div>
 
         <!-- Status Filter + Search + Download -->
-        <div class="rep-search-bar">
-          <select id="dm-status" onchange="dmRender()" style="flex-shrink:0;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;">
+        <div class="filters" style="--cols:150px 170px minmax(0,1fr) auto;">
+          <select id="dm-status" onchange="dmRender()">
             <option value="">All Status</option>
             <option value="Planned">Planned</option>
             <option value="Follow-up">Follow-up</option>
@@ -664,16 +663,16 @@
             <option value="Postponed">Postponed</option>
             <option value="Cancelled">Cancelled</option>
           </select>
-          <select id="dm-block" onchange="dmRender()" style="flex-shrink:0;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;">
+          <select id="dm-block" onchange="dmRender()">
             <option value="">All Blocks</option>
           </select>
-          <input type="text" id="dm-search" placeholder="Search employee, stakeholder, purpose..." oninput="dmRender()" style="flex:1;">
-          <button class="btn-dl" onclick="dmCSV()">&#8595; Download CSV</button>
+          <input type="text" id="dm-search" placeholder="Search employee, stakeholder, purpose..." oninput="dmRender()">
+          <button type="button" class="key btn-dl i-save" onclick="dmCSV()">Download CSV</button>
         </div>
-        <div id="dm-count" style="font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
+        <div id="dm-count" class="count"></div>
 
         <div id="dm-content">
-          <div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>
+          <div class="empty-state"><div class="camel"></div><p>Loading...</p></div>
         </div>
       </div>
     </div>
@@ -681,20 +680,18 @@
     <!-- View: State Meetings (State role only) -->
     <div id="view-state" class="view">
       <div class="card">
-        <div class="card-title" style="background:#065F46;">🗺️ State Meetings</div>
-
         <!-- Month Navigation -->
-        <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 14px;">
-          <button onclick="smPrevMonth()" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8592;</button>
-          <span id="sm-month-label" style="font-weight:700;font-size:15px;color:#111827;min-width:130px;text-align:center;"></span>
-          <button onclick="smNextMonth()" id="sm-next-btn" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8594;</button>
+        <div class="month-nav">
+          <button type="button" class="key i-left" onclick="smPrevMonth()" title="Previous month"></button>
+          <span id="sm-month-label"></span>
+          <button type="button" class="key i-right" onclick="smNextMonth()" id="sm-next-btn" title="Next month"></button>
         </div>
 
         <!-- District Filter + Status Filter + Search + Download -->
-        <div class="rep-search-bar">
+        <div class="filters" style="--cols:200px 150px minmax(0,1fr) auto;">
           <div id="sm-district" class="ds-box"></div>
           <!-- Every status since 12 Oct 2026: State looks at what is planned too. -->
-          <select id="sm-status" onchange="smRender()" style="flex-shrink:0;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;">
+          <select id="sm-status" onchange="smRender()">
             <option value="">All Status</option>
             <option value="Planned">Planned</option>
             <option value="Follow-up">Follow-up</option>
@@ -702,13 +699,13 @@
             <option value="Postponed">Postponed</option>
             <option value="Cancelled">Cancelled</option>
           </select>
-          <input type="text" id="sm-search" placeholder="Search district, employee, stakeholder..." oninput="smRender()" style="flex:1;">
-          <button class="btn-dl" onclick="smCSV()">&#8595; Download CSV</button>
+          <input type="text" id="sm-search" placeholder="Search district, employee, stakeholder..." oninput="smRender()">
+          <button type="button" class="key btn-dl i-save" onclick="smCSV()">Download CSV</button>
         </div>
-        <div id="sm-count" style="font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
+        <div id="sm-count" class="count"></div>
 
         <div id="sm-content">
-          <div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>
+          <div class="empty-state"><div class="camel"></div><p>Loading...</p></div>
         </div>
       </div>
     </div>
@@ -717,32 +714,32 @@
          For canManageLists it is the Admin page: a Staff tab (this, unchanged) and a Lists tab. -->
     <div id="view-staff" class="view">
       <div id="adm-tabs" class="adm-tabs" style="display:none;">
-        <button type="button" class="adm-tab on" id="adm-tab-staff" onclick="admSwitch('staff')">👤 Staff</button>
-        <button type="button" class="adm-tab" id="adm-tab-lists" onclick="admSwitch('lists')">📋 Lists</button>
+        <button type="button" class="key adm-tab i-people on" id="adm-tab-staff" onclick="admSwitch('staff')">Staff</button>
+        <button type="button" class="key adm-tab i-list" id="adm-tab-lists" onclick="admSwitch('lists')">Lists</button>
       </div>
       <div id="adm-staff">
       <div class="card">
-        <div class="card-title" style="background:#7B1010;">👤 Staff Manage</div>
-        <div class="rep-search-bar">
-          <select id="st-district" onchange="stRender()" style="flex:0 1 190px;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;">
+        <div class="card-title"><span class="tile n"><span class="ic i-people"></span></span><span>Staff Manage</span></div>
+        <div class="filters" style="--cols:200px 150px minmax(0,1fr) auto;">
+          <select id="st-district" onchange="stRender()">
             <option value="">All Districts</option>
           </select>
-          <select id="st-role" onchange="stRender()" style="flex:0 1 130px;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;">
+          <select id="st-role" onchange="stRender()">
             <option value="">All Roles</option>
             <option value="Field">Field</option>
             <option value="District">District</option>
             <option value="State">State</option>
           </select>
           <input type="text" id="st-search" placeholder="Search name, email, block, designation..." oninput="stRender()">
-          <button class="btn-submit" onclick="stOpen('add')" style="padding:9px 18px;font-size:13px;">+ Add Staff</button>
+          <button type="button" class="key solid i-plus" onclick="stOpen('add')">Add Staff</button>
         </div>
-        <div id="st-count" style="font-size:12px;color:#6B7280;margin-bottom:4px;"></div>
+        <div id="st-count" class="count"></div>
         <div id="st-content">
-          <div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>
+          <div class="empty-state"><div class="camel"></div><p>Loading...</p></div>
         </div>
       </div>
       <div class="card">
-        <div class="card-title" style="background:#374151;">🕘 Recent Changes</div>
+        <div class="card-title"><span class="tile g"><span class="ic i-clock"></span></span><span>Recent Changes</span></div>
         <div id="st-log"></div>
       </div>
       </div>
@@ -750,21 +747,21 @@
       <!-- Admin, Lists tab: the dropdown lists of the plan form (owners only for now) -->
       <div id="adm-lists" style="display:none;">
         <div class="card">
-          <div class="card-title" style="background:#0F766E;">📋 Plan Form Lists</div>
+          <div class="card-title"><span class="tile m"><span class="ic i-list"></span></span><span>Plan Form Lists</span></div>
           <div id="ls-pick" class="adm-picks"></div>
           <p class="ls-note">Removing an item only takes it out of the plan form's dropdown. Meetings already saved keep it as they are. A change shows in the form the next time it is opened.</p>
-          <div class="rep-search-bar">
-            <input type="text" id="ls-new" maxlength="100" placeholder="Type a new item" onkeydown="if (event.key === 'Enter') lsAdd()" style="flex:2 1 240px;">
-            <select id="ls-after" style="flex:1 1 170px;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;"></select>
-            <button type="button" class="btn-submit" id="ls-add-btn" onclick="lsAdd()" style="padding:9px 18px;font-size:13px;">+ Add</button>
+          <div class="filters" style="--cols:minmax(0,2fr) minmax(170px,1fr) auto;">
+            <input type="text" id="ls-new" maxlength="100" placeholder="Type a new item" onkeydown="if (event.key === 'Enter') lsAdd()">
+            <select id="ls-after"></select>
+            <button type="button" class="key solid i-plus" id="ls-add-btn" onclick="lsAdd()">Add</button>
           </div>
-          <div id="ls-count" style="font-size:12px;color:#6B7280;margin-bottom:4px;"></div>
+          <div id="ls-count" class="count"></div>
           <div id="ls-content">
-            <div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>
+            <div class="empty-state"><div class="camel"></div><p>Loading...</p></div>
           </div>
         </div>
         <div class="card">
-          <div class="card-title" style="background:#374151;">🕘 Recent Changes</div>
+          <div class="card-title"><span class="tile g"><span class="ic i-clock"></span></span><span>Recent Changes</span></div>
           <div id="ls-log"></div>
         </div>
       </div>
@@ -773,19 +770,17 @@
     <!-- View: Zone Meetings (Zone role only) -->
     <div id="view-zone" class="view">
       <div class="card">
-        <div class="card-title" style="background:#5B21B6;">🧭 Zone Meetings</div>
-
         <!-- Month Navigation -->
-        <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 14px;">
-          <button onclick="zmPrevMonth()" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8592;</button>
-          <span id="zm-month-label" style="font-weight:700;font-size:15px;color:#111827;min-width:130px;text-align:center;"></span>
-          <button onclick="zmNextMonth()" id="zm-next-btn" class="pag-btn" style="font-size:16px;padding:4px 14px;">&#8594;</button>
+        <div class="month-nav">
+          <button type="button" class="key i-left" onclick="zmPrevMonth()" title="Previous month"></button>
+          <span id="zm-month-label"></span>
+          <button type="button" class="key i-right" onclick="zmNextMonth()" id="zm-next-btn" title="Next month"></button>
         </div>
 
         <!-- District Filter + Status Filter + Search + Download -->
-        <div class="rep-search-bar">
+        <div class="filters" style="--cols:200px 150px minmax(0,1fr) auto;">
           <div id="zm-district" class="ds-box"></div>
-          <select id="zm-status" onchange="zmRender()" style="flex-shrink:0;padding:8px 10px;font-size:13px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;">
+          <select id="zm-status" onchange="zmRender()">
             <option value="">All Status</option>
             <option value="Planned">Planned</option>
             <option value="Follow-up">Follow-up</option>
@@ -793,19 +788,28 @@
             <option value="Postponed">Postponed</option>
             <option value="Cancelled">Cancelled</option>
           </select>
-          <input type="text" id="zm-search" placeholder="Search district, employee, stakeholder..." oninput="zmRender()" style="flex:1;">
-          <button class="btn-dl" onclick="zmCSV()">&#8595; Download CSV</button>
+          <input type="text" id="zm-search" placeholder="Search district, employee, stakeholder..." oninput="zmRender()">
+          <button type="button" class="key btn-dl i-save" onclick="zmCSV()">Download CSV</button>
         </div>
-        <div id="zm-count" style="font-size:12px;color:#6B7280;margin-bottom:8px;"></div>
+        <div id="zm-count" class="count"></div>
 
         <div id="zm-content">
-          <div class="empty-state"><div class="empty-icon">&#9203;</div><p>Loading...</p></div>
+          <div class="empty-state"><div class="camel"></div><p>Loading...</p></div>
         </div>
       </div>
     </div>
 
 
   </div>
+</div>
+
+<!-- The bar at the bottom of a phone. More opens the whole menu. -->
+<div class="tabs" id="tabs">
+  <button type="button" data-v="manage" onclick="showView('manage')"><span class="t-ic"><span class="ic i-manage"></span></span><span>Manage</span><em id="late-badge" style="display:none;"></em></button>
+  <button type="button" data-v="list" onclick="showView('list')"><span class="t-ic"><span class="ic i-list"></span></span><span>Meetings</span></button>
+  <button type="button" data-v="create" class="t-plan on" onclick="showView('create')"><span class="t-ic"><span class="ic i-plus"></span></span><span>Plan</span></button>
+  <button type="button" data-v="analytics" onclick="showAnalytics('overview')"><span class="t-ic"><span class="ic i-chart"></span></span><span>Analytics</span></button>
+  <button type="button" data-v="more" onclick="toggleSidebar()"><span class="t-ic"><span class="ic i-more"></span></span><span>More</span></button>
 </div>
 
 <script>
@@ -821,6 +825,9 @@
 <!-- @include js/10_plan_tools.js -->
 <!-- @include js/11_staff_manage.js -->
 <!-- @include js/12_ui.js -->
+<!-- @include ../shared/look.js -->
+<!-- @include js/14_look.js -->
+<!-- @include ../shared/scene.js -->
 </script>
 
 <script>

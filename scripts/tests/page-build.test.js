@@ -20,8 +20,8 @@ function firstDiff(x, y) {
   return -1;
 }
 
-// How many parts each page is cut into: style.css plus the js files.
-const PARTS = { dashboard: 14, report: 10 };
+// How many parts each page is cut into: look.css, look.js and scene.js from web/shared, style.css and the js files.
+const PARTS = { index: 4, dashboard: 18, report: 14 };
 
 Object.keys(PAGES).forEach(function(name) {
   const p = PAGES[name], web = 'web/' + name, doc = 'docs/' + name + '.html';
@@ -30,7 +30,7 @@ Object.keys(PAGES).forEach(function(name) {
   const html = norm(built.html), live = norm(fs.readFileSync(p.out, 'utf8'));
   ok(doc + ' is exactly what ' + web + ' builds (edit ' + web + ', then node build-pages.js)',
      html === live, 'first difference at line ' + firstDiff(html, live));
-  ok(name + ': page.html includes the styles and all ' + (PARTS[name] - 1) + ' script parts',
+  ok(name + ': page.html includes all its ' + PARTS[name] + ' parts',
      built.files.length === PARTS[name], built.files.join(', '));
   built.files.filter(f => f.endsWith('.js')).forEach(function(f) {
     let err = '';

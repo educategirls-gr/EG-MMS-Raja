@@ -24,6 +24,15 @@
     'Uttar Pradesh': 'उत्तर प्रदेश',
     'Rajasthan': 'राजस्थान',
     'Menu': 'मेनू',
+    'Plan': 'नियोजन',            // the bar at the bottom of a phone
+    'Manage': 'प्रबंधन',
+    'Meetings': 'बैठकें',
+    'More': 'और',
+    'Namaste,': 'नमस्ते,',
+    'Happy New Year,': 'नव वर्ष की शुभकामनाएँ,',
+    'Need action': 'कार्रवाई बाकी',
+    'Coming up': 'आने वाली',
+    'Held this month': 'इस माह संपन्न',
     'Plan Meeting': 'बैठक नियोजित करें',
     'Manage Meetings': 'बैठकों का प्रबंधन',
     'My Meetings': 'मेरी बैठकें',
@@ -65,24 +74,31 @@
     // Admin page, Lists tab (10 Dec 2026)
     'Admin': 'व्यवस्थापन',
     'Staff, and the lists in the plan form': 'स्टाफ़, और योजना फ़ॉर्म की सूचियाँ',
-    '👤 Staff': '👤 स्टाफ़',
-    '📋 Lists': '📋 सूचियाँ',
-    '📋 Plan Form Lists': '📋 योजना फ़ॉर्म की सूचियाँ',
+    'Staff': 'स्टाफ़',
+    'Lists': 'सूचियाँ',
+    'Posts': 'पद',
+    'Department': 'विभाग',
+    'State': 'राज्य',
+    'Field': 'क्षेत्र',
+    'Zone': 'ज़ोन',
+    'Plan Form Lists': 'योजना फ़ॉर्म की सूचियाँ',
     "Removing an item only takes it out of the plan form's dropdown. Meetings already saved keep it as they are. A change shows in the form the next time it is opened.":
       'किसी विकल्प को हटाने से वह केवल योजना फ़ॉर्म की सूची से हटता है। पहले से सेव बैठकों में वह जैसा है वैसा रहेगा। बदलाव फ़ॉर्म को अगली बार खोलने पर दिखेगा।',
     'Type a new item': 'नया विकल्प लिखें',
-    '+ Add': '+ जोड़ें',
+    'Add': 'जोड़ें',
+    'Move up': 'ऊपर ले जाएँ',
+    'Move down': 'नीचे ले जाएँ',
     'At the end': 'सबसे अंत में',
     'At the end (before Other)': 'अंत में (Other से पहले)',
     'At the top': 'सबसे ऊपर',
-    '🔒 Stays': '🔒 रहेगा',
+    'Stays': 'रहेगा',
+    'It opens the box where people type a post that is not in the list': 'इससे वह बॉक्स खुलता है जिसमें सूची में न मिलने वाला पद लिखते हैं',
     'This list is empty.': 'यह सूची खाली है।',
     'Lists are not available for your login.': 'आपके लॉगिन के लिए सूचियाँ उपलब्ध नहीं हैं।',
     'Type the new item first.': 'पहले नया विकल्प लिखें।',
     'No access': 'कोई अनुमति नहीं',
-    '🔑 Staff Manage': '🔑 स्टाफ़ प्रबंधन',
-    '🛠️ Admin (Staff + Lists)': '🛠️ व्यवस्थापक (स्टाफ़ + सूचियाँ)',
-    '🛠️ Admin': '🛠️ व्यवस्थापक',
+    'Access': 'अनुमति',
+    'Admin (Staff + Lists)': 'व्यवस्थापन (स्टाफ़ + सूचियाँ)',
     'District Meetings': 'जिले की बैठकें',
     'Zone Meetings': 'ज़ोन की बैठकें',
     'State Meetings': 'राज्य की बैठकें',
@@ -106,6 +122,10 @@
     'All meetings across the state': 'पूरे राज्य की सभी बैठकें',
 
     // Plan form
+    'When and where': 'कब और कहाँ',
+    'Who are you meeting?': 'किससे मिलना है',
+    'What for?': 'किसलिए',
+    'Pick from the list': 'सूची से चुनें',
     'Meeting Type': 'बैठक का प्रकार',
     'One-on-One': 'व्यक्तिगत भेंट',
     'Group Meeting': 'सामूहिक बैठक',
@@ -192,12 +212,17 @@
     'Your access has been revoked.': 'आपकी पहुँच समाप्त कर दी गई है।',
     'Your access has been revoked. Please contact Admin.': 'आपकी पहुँच समाप्त कर दी गई है। कृपया व्यवस्थापक से संपर्क करें।',
 
-    // Plan saved
-    'Meeting Plan Saved!': 'बैठक योजना सहेज ली गई!',
-    'Meeting Saved!': 'बैठक सहेज ली गई!',
+    // The ticket, and the box after saving
+    'Your meeting': 'आपकी बैठक',
+    'Fills in as you write': 'लिखते ही भरता जाएगा',
+    'The stamp comes when you save': 'सहेजने पर मोहर लगेगी',
+    'PLANNED': 'नियोजित',
+    'CONDUCTED': 'संपन्न',
+    'The meeting is planned': 'बैठक तय हो गई',
+    'You will find it in Manage Meetings': 'यह "बैठकों का प्रबंधन" में मिलेगी',
+    'Well done, meeting held': 'शाबाश, बैठक संपन्न',
+    'It is now in My Meetings': 'यह अब "मेरी बैठकें" में है',
     'ID': 'आईडी',
-    'Meeting has been planned successfully!': 'बैठक सफलतापूर्वक नियोजित हो गई!',
-    'This meeting will appear in Manage Meetings.': 'यह बैठक "बैठकों का प्रबंधन" में दिखाई देगी।',
     'Close': 'बंद करें',
     'Manage Meeting': 'बैठक का प्रबंधन',
     'New Meeting': 'नई बैठक',
@@ -209,6 +234,8 @@
     'Past their date': 'तिथि बीत चुकी',
     'One meeting is past its date below. Marking what happened keeps your record straight.':
       'नीचे एक बैठक की तिथि बीत चुकी है। जो हुआ उसे दर्ज करने से आपका अभिलेख सही रहता है।',
+    'Past their date, please update': 'तिथि निकल चुकी है, कृपया अद्यतन करें',
+    'Upcoming': 'आगामी',
     'No Upcoming Meetings': 'कोई आगामी बैठक नहीं',
     'Click below to plan a new meeting': 'नई बैठक नियोजित करने के लिए नीचे क्लिक करें',
     'Plan a Meeting': 'बैठक नियोजित करें',
@@ -218,7 +245,6 @@
     'Purpose': 'उद्देश्य',
     'Status': 'स्थिति',
     'Action': 'कार्यवाही',
-    'these meetings are past their date, please update them': 'इन बैठकों की तिथि बीत चुकी है, कृपया इन्हें अद्यतन करें',
     'Documents': 'दस्तावेज़',
     'Prep': 'तैयारी',
     'Done': 'पूर्ण',
@@ -227,6 +253,11 @@
     'Yesterday': 'बीता कल',
     'Failed to load meetings. Please refresh and try again.': 'बैठकें लोड नहीं हो सकीं। कृपया पृष्ठ रीफ़्रेश करके पुनः प्रयास करें।',
     'Failed to load. Please try again.': 'लोड नहीं हो सका। कृपया पुनः प्रयास करें।',
+
+    // The date tile: a short month and a short weekday, each on its own line
+    'Jan': 'जन', 'Feb': 'फ़र', 'Mar': 'मार्च', 'Apr': 'अप्रैल', 'May': 'मई', 'Jun': 'जून',
+    'Jul': 'जुल', 'Aug': 'अग', 'Sep': 'सित', 'Oct': 'अक्टू', 'Nov': 'नव', 'Dec': 'दिस',
+    'Sun': 'रवि', 'Mon': 'सोम', 'Tue': 'मंगल', 'Wed': 'बुध', 'Thu': 'गुरु', 'Fri': 'शुक्र', 'Sat': 'शनि',
 
     // Statuses and tags
     'Planned': 'नियोजित',
@@ -352,8 +383,6 @@
     'An error occurred.': 'एक त्रुटि हुई।',
     'Could not save. What you typed is safe, so try again when you have signal. If you close the app it will still be here.':
       'सहेजा नहीं जा सका। आपने जो लिखा है वह सुरक्षित है, नेटवर्क मिलने पर पुनः प्रयास करें। ऐप बंद करने पर भी यह यहीं रहेगा।',
-    'Meeting Conducted Successfully!': 'बैठक सफलतापूर्वक संपन्न दर्ज हुई!',
-    'MoM and photos are available in My Meetings.': 'कार्यवृत्त और फ़ोटो "मेरी बैठकें" में उपलब्ध हैं।',
     'Follow-up Meeting Scheduled': 'अनुवर्ती बैठक तय हो गई',
 
     // Action: postponed, not held, deleted
@@ -371,25 +400,25 @@
     'Meeting not found.': 'बैठक नहीं मिली।',
     'Meeting deleted successfully.': 'बैठक सफलतापूर्वक हटा दी गई।',
     'Edit Meeting': 'बैठक बदलें',
-    '✏️ Edit Meeting': '✏️ बैठक बदलें',
-    '✏️ Editing this meeting:': '✏️ इस बैठक को बदल रहे हैं:',
+    'Editing this meeting': 'इस बैठक को बदल रहे हैं',
     'Save Changes': 'बदलाव सहेजें',
     'Meeting updated.': 'बैठक बदल दी गई।',
     'You can edit only your own meetings.': 'आप केवल अपनी बैठकें बदल सकते हैं।',
     'Only a meeting that has not been held yet can be edited.': 'केवल वही बैठक बदली जा सकती है जो अभी हुई नहीं है।',
     'Only a meeting that has not been held yet can be deleted.': 'केवल वही बैठक हटाई जा सकती है जो अभी हुई नहीं है।',
     'A meeting can be planned at most one day back. Please check the date.': 'बैठक अधिकतम एक दिन पीछे की तारीख में दर्ज हो सकती है। कृपया तारीख देखें।',
-    '✅ It has already happened: record it now': '✅ बैठक हो चुकी है: अभी दर्ज करें',
+    'It has already happened: record it now': 'बैठक हो चुकी है: अभी दर्ज करें',
     'Other (please specify)': 'अन्य (कृपया बताएँ)',
     'What came out of it, in a few words': 'क्या निकला, कुछ शब्दों में',
     'Please write what the outcome was.': 'कृपया लिखें कि परिणाम क्या रहा।',
     'Block Meetings': 'ब्लॉक की बैठकें',
     'All meetings in your block': 'आपके ब्लॉक की सभी बैठकें',
     'All Blocks': 'सभी ब्लॉक',
-    'All Status': 'सभी स्थिति',
     'You can delete only your own meetings.': 'आप केवल अपनी बैठकें हटा सकते हैं।',
 
     // Meeting lists
+    'Previous month': 'पिछला माह',
+    'Next month': 'अगला माह',
     'Search stakeholder, purpose, meeting ID...': 'अधिकारी, उद्देश्य या बैठक आईडी से खोजें...',
     'Search employee, stakeholder, purpose...': 'कर्मचारी, अधिकारी या उद्देश्य से खोजें...',
     'Search district, employee, stakeholder...': 'जिला, कर्मचारी या अधिकारी से खोजें...',
@@ -398,7 +427,6 @@
     'All Districts': 'सभी जिले',
     'Clear': 'सब हटाएँ',
     'Select all': 'सभी चुनें',
-    'Details / Notes': 'विवरण / टिप्पणी',
     'Details': 'विवरण',
     'Meeting ID': 'बैठक आईडी',
     'Employee': 'कर्मचारी',
@@ -447,6 +475,7 @@
 
   var HI_MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var HI_MONTHS    = ['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  var HI_DAYS      = { Sunday: 'रविवार', Monday: 'सोमवार', Tuesday: 'मंगलवार', Wednesday: 'बुधवार', Thursday: 'गुरुवार', Friday: 'शुक्रवार', Saturday: 'शनिवार' };
   var HI_ROLES     = { State: 'राज्य', District: 'जिला', Field: 'क्षेत्र', Zone: 'ज़ोन' };
   function hiMonth(m, y) { var i = HI_MONTHS_EN.indexOf(m); return (i < 0 ? m : HI_MONTHS[i]) + ' ' + y; }
   function hiSub(s) { return HI.hasOwnProperty(s) ? HI[s] : s; }   // a data tail: translated only if it is ours
@@ -456,6 +485,11 @@
   // the exact list above has missed.
   var HI_PATTERNS = [
     [new RegExp('^' + HI_MRE + '$'), function(m){ return hiMonth(m[1], m[2]); }],
+    [/^(\d+) of (\d+) people$/, function(m){ return m[2] + ' में से ' + m[1] + ' लोग'; }],
+    [/^(\d+) items, from the (.+) tab of the sheet$/, function(m){ return 'शीट के ' + m[2] + ' टैब से ' + m[1] + ' विकल्प'; }],
+    [/^(\w+day), (\d+) ([A-Z][a-z]+)$/, function(m){ return HI_DAYS[m[1]] + ', ' + m[2] + ' ' + HI_MONTHS[HI_MONTHS_EN.indexOf(m[3])]; }],
+    [/^(\d{4}) tomorrow$/, function(m){ return m[1] + ' कल से'; }],
+    [/^(\d+) days to (\d{4})$/, function(m){ return m[2] + ' में ' + m[1] + ' दिन'; }],
     [new RegExp('^(\\d+) meetings? in ' + HI_MRE + '$'), function(m){
       return hiMonth(m[2], m[3]) + ' में ' + m[1] + (m[1] === '1' ? ' बैठक' : ' बैठकें'); }],
     [new RegExp('^No meetings in (.+) for ' + HI_MRE + '$'), function(m){
@@ -465,8 +499,6 @@
     [new RegExp('^No conducted meetings in ' + HI_MRE + '$'), function(m){ return hiMonth(m[1], m[2]) + ' में कोई संपन्न बैठक नहीं'; }],
     [/^(\d+) districts$/, function(m){ return m[1] + ' जिले'; }],
     [/^(State|District|Field|Zone) Level$/, function(m){ return HI_ROLES[m[1]] + ' स्तर'; }],
-    [/^Action needed \((\d+)\)$/, function(m){ return 'कार्यवाही आवश्यक (' + m[1] + ')'; }],
-    [/^Upcoming \((\d+)\)$/, function(m){ return 'आगामी (' + m[1] + ')'; }],
     [/^(\d+) days ahead$/, function(m){ return m[1] + ' दिन बाद'; }],
     [/^(\d+) days ago$/, function(m){ return m[1] + ' दिन पहले'; }],
     [/^Photo (\d+)$/, function(m){ return 'फ़ोटो ' + m[1]; }],
@@ -490,7 +522,6 @@
     [/^Escalated(?:: (.+))?$/, function(m){ return 'उच्च स्तर पर प्रेषित' + (m[1] ? ': ' + hiSub(m[1]) : ''); }],
     [/^Govt MoM (\d+)$/, function(m){ return 'शासकीय कार्यवृत्त ' + m[1]; }],
     [/^Govt MoM upload ho gaya \((\d+) file\)$/, function(m){ return 'शासकीय कार्यवृत्त अपलोड हो गया (' + m[1] + ' फ़ाइल)'; }],
-    [/^District Meetings - (.+)$/, function(m){ return 'जिले की बैठकें - ' + m[1]; }],
     [/^Now showing: (.+) district$/, function(m){ return 'अब प्रदर्शित: जिला ' + m[1]; }],
     [/^Meeting postponed\. New date: (.+)$/, function(m){ return 'बैठक स्थगित हुई। नई तिथि: ' + m[1]; }],
     [/^New date must be after the original meeting date \((.+)\)\.$/, function(m){
@@ -501,7 +532,7 @@
       // The labels are fixed, and one of them has a comma inside it, so each
       // is swapped where it stands rather than splitting on commas.
       var s = m[1];
-      ['Meeting Time (choose hour, minute and AM/PM)', 'Meeting Date', 'Stakeholder Post', 'Stakeholder Name',
+      ['Meeting Time (choose hour, minute and AM/PM)', 'Meeting Date', 'Stakeholder Type (Department)', 'Stakeholder Post', 'Stakeholder Name',
        'Meeting Purpose', 'Meeting Agenda'].forEach(function(k){ s = s.split(k).join(HI[k]); });
       return 'अभी भरना शेष है: ' + s; }],
     [/^Only PDF \/ Word \/ Excel \/ PPT allowed in Documents\. Photos go in the Conduct step - "(.+)" is not a document\.$/, function(m){
@@ -543,7 +574,7 @@
   }
   // One piece of text in, its Hindi out, or null when it is not ours. Spaces
   // around it are kept, so nothing shifts on screen. An icon or arrow in front
-  // ("📋 My Meetings", "← Back", "+ New Meeting") is kept and the rest looked up.
+  // ("← Back", "+ New Meeting") is kept and the rest looked up.
   function hiText(s) {
     if (s == null) return null;
     var w = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);

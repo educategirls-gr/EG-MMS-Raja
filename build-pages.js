@@ -2,15 +2,16 @@
 // anything in web/:
 //   node build-pages.js
 //
-// 1. docs/dashboard.html from web/dashboard/ and docs/report.html from
-//    web/report/ (page.html, style.css, js/*.js). Edit web/, never these two
+// 1. docs/index.html (sign in) from web/index/, docs/dashboard.html from
+//    web/dashboard/ and docs/report.html from web/report/ (page.html, style.css,
+//    js/*.js, and what they share from web/shared/). Edit web/, never these
 //    pages in docs/: see scripts/page-build.js.
 // 2. districtreports.html, teamperformance.html, stakeholders.html from
 //    docs/report.html.
 const fs = require('fs');
 const pageBuild = require('./scripts/page-build');
 
-['dashboard', 'report'].forEach(function(name) {
+['index', 'dashboard', 'report'].forEach(function(name) {
   const r = pageBuild.build(name);
   console.log('✅ Built docs/' + name + '.html  (from web/' + name + ', ' + r.files.length + ' files)');
 });

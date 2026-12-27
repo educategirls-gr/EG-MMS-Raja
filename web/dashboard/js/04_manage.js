@@ -21,8 +21,7 @@
     if (stored && stored.length) {
       renderManageMeetings(stored);           // instant, and possibly a little stale
     } else {
-      document.getElementById('manage-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">⏳</div><p>Loading...</p></div>';
+      document.getElementById('manage-content').innerHTML = waitBox();
     }
     gasFetch('getMyMeetings', { email: SESSION.email }, function(list) {
       _manageCache = { data: list, ts: Date.now() };
@@ -33,15 +32,14 @@
       console.error('getMyMeetings failed:', e);
       if (stored && stored.length) return;    // already showing something usable
       document.getElementById('manage-content').innerHTML =
-        '<div class="empty-state"><p style="color:#DC2626;">Failed to load meetings. Please refresh and try again.<br><small>' + (e ? e.message : '') + '</small></p></div>';
+        failBox('Failed to load meetings. Please refresh and try again.', e && e.message);
     });
   }
 
-  var _manageMeetings = [];
-  function renderManageMeetings(list) {
-    console.log('getMyMeetings raw response:', JSON.stringify(list));
-    var allForUser = list || [];
-    _manageMeetings = allForUser.filter(function(m) {
+  // Still to be held: planned, postponed or a follow-up. The same rule for the
+  // list below and for the numbers in the header.
+  function openMeetings(list) {
+    return (list || []).filter(function(m) {
       var ok = !m.status || m.status === 'Planned' || m.status === 'Postponed' || m.status === 'Follow-up';
       if (!ok) console.log('Filtered out:', m.meetingId, 'status:', m.status);
       // Being saved in the background right now: out of the list, so it
@@ -49,12 +47,19 @@
       if (ok && typeof _savingMids === 'object' && _savingMids[m.meetingId]) return false;
       return ok;
     });
+  }
+
+  var _manageMeetings = [];
+  function renderManageMeetings(list) {
+    console.log('getMyMeetings raw response:', JSON.stringify(list));
+    var allForUser = list || [];
+    _manageMeetings = openMeetings(allForUser);
     _manageMeetings.reverse();
     // Meetings whose date has passed but which were never closed out sit in this
     // list looking exactly like upcoming ones, so nobody notices them. Put them
     // in their own group at the top. The array is reordered to match, because
     // openActionModal and openPrepModal address meetings by row index.
-    var _todayTs = new Date(); _todayTs.setHours(0,0,0,0); _todayTs = _todayTs.getTime();
+    var _todayTs = todayTs();
     var _overdue = [], _upcoming = [];
     _manageMeetings.forEach(function(m){
       var ts = toTs(m.date);
@@ -64,46 +69,30 @@
     _upcoming.sort(function(a,b){ return toTs(a.date) - toTs(b.date); });  // soonest first
     _manageMeetings = _overdue.concat(_upcoming);
     console.log('Manage meetings after filter:', _manageMeetings.length, 'of', allForUser.length, '| overdue:', _overdue.length);
+    paintHello();
     if (_manageMeetings.length === 0) {
       document.getElementById('manage-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">📋</div><div style="font-size:15px;font-weight:700;color:#374151;margin-bottom:6px;">No Upcoming Meetings</div><div style="font-size:13px;color:#9CA3AF;margin-bottom:16px;">Click below to plan a new meeting</div><button onclick="showView(\'create\')" style="padding:10px 22px;background:#7B1010;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">+ Plan a Meeting</button></div>';
+        '<div class="empty-state"><div class="empty-ic"><span class="ic i-calok"></span></div>' +
+        '<div class="empty-title">No Upcoming Meetings</div><p>Click below to plan a new meeting</p>' +
+        '<button type="button" class="key solid i-plus" onclick="showView(\'create\')">Plan a Meeting</button></div>';
       return;
     }
-    var html = '<div class="meetings-table-wrap"><table class="meetings-table"><thead><tr>' +
-      '<th>Date</th><th>Time</th><th>Stakeholder</th><th>Purpose</th><th>Status</th><th>Action</th>' +
-      '</tr></thead><tbody>';
-    function sectionRow(text, color, bg) {
-      return '<tr><td colspan="6" style="background:' + bg + ';color:' + color +
-             ';font-size:12px;font-weight:700;padding:8px 12px;border-top:1px solid #e5e7eb;">' + text + '</td></tr>';
-    }
-    if (_overdue.length) {
-      html += sectionRow('&#9888;&nbsp; Action needed (' + _overdue.length + ') &nbsp;<span style="font-weight:400;">these meetings are past their date, please update them</span>', '#991B1B', '#FEF2F2');
-    }
+    function group(text, n, how) { return '<div class="grp ' + how + '"><b>' + n + '</b><span>' + text + '</span></div>'; }
+    var html = _overdue.length ? group('Past their date, please update', _overdue.length, 'late') : '';
     _manageMeetings.forEach(function(m, idx) {
-      if (_overdue.length && idx === _overdue.length) {
-        html += sectionRow('Upcoming (' + _upcoming.length + ')', '#374151', '#F9FAFB');
-      }
-      var isOverdue = idx < _overdue.length;
-      var bc = m.status === 'Completed'  ? 'badge-completed' :
-               m.status === 'Postponed'  ? 'badge-postponed' :
-               m.status === 'Cancelled'  ? 'badge-cancelled' :
-               m.status === 'Follow-up'  ? 'badge-followup'  : 'badge-planned';
-      var showAction = (!m.status || m.status === 'Planned' || m.status === 'Postponed' || m.status === 'Follow-up');
-      html += '<tr' + (isOverdue ? ' style="background:#FFFBFB;"' : '') + '>' +
-        '<td><strong' + (isOverdue ? ' style="color:#991B1B;"' : '') + '>' + esc(relDate(m.date)) + '</strong><br><small style="color:#9CA3AF;font-size:10px">' + esc(m.date) + '</small></td>' +
-        '<td style="white-space:nowrap;font-size:12px">' + esc(m.meetingTime) + '</td>' +
-        '<td><strong style="font-size:13px">' + esc(m.adhikariName) + '</strong><br><small style="color:#6B7280">' + esc(m.adhikariPost) + '</small>' + mbCell(m) + '</td>' +
-        '<td style="max-width:140px;font-size:12px">' + esc(m.purpose) +
-          (m.docUrl ? '<br><a href="' + esc(m.docUrl) + '" target="_blank" style="font-size:11px;color:#0F766E;font-weight:600;text-decoration:none;">📎 Documents</a>' : '') +
-        '</td>' +
-        '<td><span class="badge ' + bc + '">' + esc(m.status || 'Planned') + '</span></td>' +
-        '<td>' + (showAction
-          ? '<button class="btn-prep" data-idx="' + idx + '" style="padding:6px 10px;background:#fff;color:#7B1010;border:1px solid #7B1010;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;margin-right:6px;white-space:nowrap;">📋 Prep</button>' +
-            '<button class="btn-action" data-idx="' + idx + '">⚡ Action</button>'
-          : '<span style="color:#9CA3AF;font-size:12px">Done</span>') +
-        '</td></tr>';
+      if (idx === _overdue.length) html += group('Upcoming', _upcoming.length, '');
+      var how = idx < _overdue.length ? 'late' : (toTs(m.date) === _todayTs ? 'today' : '');
+      // Planned goes without saying here, so only the other two are named.
+      html += '<div class="mcard ' + how + '">' + dateTile(m.date, how) +
+        '<div class="mcard-body">' +
+          '<div class="when"><span>' + esc(relDate(m.date)) + '</span>' + (m.meetingTime ? ' &middot; ' + esc(m.meetingTime) : '') + '</div>' +
+          '<div class="who">' + esc(m.adhikariName) + '</div><div class="post">' + esc(m.adhikariPost) + '</div>' + mbCell(m) +
+          '<div class="tags">' + tag(m.district) + tag(m.purpose) + (m.status && m.status !== 'Planned' ? statusTag(m.status) : '') + '</div>' +
+          (m.docUrl ? '<a class="doc-link" href="' + esc(m.docUrl) + '" target="_blank"><span class="ic i-clip"></span><span>Documents</span></a>' : '') +
+        '</div>' +
+        '<div class="mcard-acts"><button type="button" class="key btn-prep i-bulb" data-idx="' + idx + '">Prep</button>' +
+          '<button type="button" class="key solid btn-action i-go" data-idx="' + idx + '">Action</button></div></div>';
     });
-    html += '</tbody></table></div>';
     var mc = document.getElementById('manage-content');
     mc.innerHTML = html;
     ensureMyMonth();
@@ -126,11 +115,9 @@
     var el = document.getElementById('prep-modal');
     if (el) el.style.display = 'none';
   }
-  function prepList(title, icon, items, color) {
+  function prepList(title, icon, items, how) {
     if (!items || !items.length) return '';
-    return '<div style="margin-bottom:14px;">' +
-      '<div style="font-size:12px;font-weight:700;color:' + color + ';margin-bottom:6px;">' + icon + ' ' + title + '</div>' +
-      '<ul style="margin:0;padding-left:18px;color:#374151;font-size:13px;line-height:1.6;">' +
+    return '<div class="prep-part ' + how + '"><h4><span class="ic i-' + icon + '"></span><span>' + title + '</span></h4><ul>' +
       items.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
   }
   function openPrepModal(idx) {
@@ -140,54 +127,46 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'prep-modal';
-      el.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:16px;';
+      el.className = 'modal-sheet';
       el.addEventListener('click', function(ev){ if (ev.target === el) closePrepModal(); });
       document.body.appendChild(el);
     }
     function shell(inner) {
-      return '<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25);">' +
-        '<div style="padding:14px 18px;background:#7B1010;color:#fff;border-radius:12px 12px 0 0;">' +
-          '<div style="font-size:15px;font-weight:700;">📋 Meeting Prep</div>' +
-          '<div style="font-size:12px;opacity:.9;margin-top:2px;">' + esc(m.adhikariName) + (m.adhikariPost ? ' · ' + esc(m.adhikariPost) : '') + '</div>' +
-        '</div>' +
-        '<div style="padding:18px;">' + inner + '</div>' +
-        '<div style="padding:12px 18px;border-top:1px solid #eee;text-align:right;">' +
-          '<button onclick="closePrepModal()" style="padding:8px 18px;background:#374151;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Close</button>' +
-        '</div></div>';
+      return '<div class="modal-box"><div class="modal-header"><div><div class="modal-title">Meeting Prep</div>' +
+          '<div class="modal-sub">' + esc(m.adhikariName) + (m.adhikariPost ? ' · ' + esc(m.adhikariPost) : '') + '</div></div>' +
+          '<button type="button" class="modal-close" onclick="closePrepModal()" title="Close"><span class="ic i-x"></span></button></div>' +
+        '<div class="modal-body">' + inner + '</div>' +
+        '<div class="modal-foot"><button type="button" class="key" onclick="closePrepModal()">Close</button></div></div>';
     }
-    el.innerHTML = shell('<div style="text-align:center;padding:24px 0;color:#6B7280;font-size:13px;">Reading past meetings...</div>');
+    el.innerHTML = shell(waitBox('Reading past meetings...'));
     el.style.display = 'flex';
 
     gasFetch('getMeetingPrep', { meetingId: m.meetingId }, function(res) {
       if (!res || !res.success) {
-        el.innerHTML = shell('<div style="color:#991B1B;font-size:13px;">' + esc((res && res.message) || 'Could not load the prep brief.') + '</div>');
+        el.innerHTML = shell(failBox((res && res.message) || 'Could not load the prep brief.'));
         return;
       }
       var body = '';
       if (res.firstMeeting) {
-        body = '<div style="font-size:13px;color:#374151;line-height:1.6;">This is the first meeting with this official in your district. No past records found.</div>';
+        body = '<div class="prep-sum">This is the first meeting with this official in your district. No past records found.</div>';
       } else {
         var b = res.brief;
-        if (b && b.summary) {
-          body += '<div style="background:#FEF7F0;border-left:3px solid #7B1010;padding:10px 12px;border-radius:0 6px 6px 0;font-size:13px;color:#374151;line-height:1.6;margin-bottom:14px;">' + esc(b.summary) + '</div>';
-        }
+        if (b && b.summary) body += '<div class="prep-sum">' + esc(b.summary) + '</div>';
         if (b) {
-          body += prepList('Already done',  '✅', b.done,          '#166534');
-          body += prepList('Still pending', '⏳', b.pending,       '#9a5b0e');
-          body += prepList('Worth raising',  '💬', b.talkingPoints, '#1D4ED8');
+          body += prepList('Already done',  'ok',    b.done,          'ok');
+          body += prepList('Still pending', 'clock', b.pending,       'wait');
+          body += prepList('Worth raising', 'chat',  b.talkingPoints, 'talk');
         }
         var c = res.counts || {};
-        body += '<div style="border-top:1px solid #eee;margin-top:6px;padding-top:10px;">' +
-          '<div style="font-size:11px;color:#9CA3AF;margin-bottom:6px;">Past meetings: ' +
-            (c.withPerson || 0) + ' with this person, ' + (c.withPost || 0) + ' with this post</div>' +
+        body += '<div class="prep-past"><small>Past meetings: ' +
+            (c.withPerson || 0) + ' with this person, ' + (c.withPost || 0) + ' with this post</small>' +
           (res.history || []).map(function(h){
-            return '<div style="font-size:12px;color:#6B7280;padding:3px 0;">' + esc(h.date) + ' · ' + esc(h.purpose || '-') +
-                   (h.by ? ' <span style="color:#9CA3AF;">(' + esc(h.by) + ')</span>' : '') + '</div>';
+            return '<div>' + esc(h.date) + ' · ' + esc(h.purpose || '-') + (h.by ? ' (' + esc(h.by) + ')' : '') + '</div>';
           }).join('') + '</div>';
       }
       el.innerHTML = shell(body);
     }, function() {
-      el.innerHTML = shell('<div style="color:#991B1B;font-size:13px;">No response from the server. Please try again.</div>');
+      el.innerHTML = shell(failBox('No response from the server. Please try again.'));
     });
   }
 
@@ -272,9 +251,7 @@
 
   // Photo boxes
   function emptyBoxHTML(n) {
-    return '<div class="pbox-label"><div class="pbox-icon">📷</div>' +
-      '<div class="pbox-num">Photo ' + n +
-      (n <= 2 ? '<span style="color:#DC2626;"> *</span>' : '') + '</div></div>';
+    return '<div class="pbox-label"><span class="ic i-cam"></span>Photo ' + n + '</div>';
   }
   function initPhotoBoxes() {
     var grid = document.getElementById('photo-grid');
@@ -300,7 +277,7 @@
     reader.onload = function(e) {
       box.className = 'photo-box filled';
       box.innerHTML = '<img src="' + e.target.result + '" alt="Photo ' + n + '">' +
-        '<button class="pbox-del" type="button">✕</button>';
+        '<button class="pbox-del" type="button" title="Remove"><span class="ic i-x"></span></button>';
       box.querySelector('.pbox-del').addEventListener('click', function(ev) {
         ev.stopPropagation(); clearPhotoBox(n);
       });
@@ -310,7 +287,7 @@
   function clearPhotoBox(n) {
     document.getElementById('ph-inp-' + n).value = '';
     var box = document.getElementById('pbox-' + n);
-    box.className = 'photo-box' + (n <= 2 ? ' pbox-req' : '');
+    box.className = 'photo-box';
     box.innerHTML = emptyBoxHTML(n);
   }
   function toggleFollowUp(cb) {

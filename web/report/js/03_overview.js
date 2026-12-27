@@ -3,17 +3,13 @@
     // Load the employee master in parallel → re-render with the full district list
     ensureEmployees(function(){ if (_data) renderOverview(_data); });
     if (_data) { renderOverview(_data); return; }
-    document.getElementById('ov-loading').style.display = 'block';
+    var box = document.getElementById('ov-loading');
+    box.innerHTML = waitBox('Loading the numbers...');
+    box.style.display = 'block';
     document.getElementById('ov-content').style.display = 'none';
     loadData(function(res) {
-      document.getElementById('ov-loading').style.display = 'none';
-      if (!res.success) {
-        document.getElementById('ov-loading').innerHTML =
-          '<div style="font-size:32px;">&#9888;&#65039;</div><div style="margin-top:8px;font-size:13px;color:#EF4444;">' +
-          (res.message || 'Error loading data') + '</div>';
-        document.getElementById('ov-loading').style.display = 'block';
-        return;
-      }
+      if (!res.success) { box.innerHTML = failBox(res.message || 'Error loading data'); return; }
+      box.style.display = 'none';
       renderOverview(res);
     });
   }
@@ -24,87 +20,57 @@
     var pct = t.total > 0 ? Math.round((t.conducted / t.total) * 100) : 0;
     var pending = (t.planned || 0) + (t.postponed || 0);
 
-    // ─ KPI Row 1 ─
-    var kpis = [
-      { dd:'all',       n: t.total||0,     l:'Total Planned',  c:'#1D4ED8', chip:(SCOPED ? MY_SCOPE : 'All Districts'), chipC:'#1E40AF', chipBg:'#DBEAFE' },
-      { dd:'conducted', n: t.conducted||0, l:'Conducted',       c:'#065F46', chip:'Completed',        chipC:'#065F46', chipBg:'#A7F3D0' },
-      { dd:'pending',   n: pending,        l:'Pending',         c:'#92400E', chip:'Planned + Delayed', chipC:'#92400E', chipBg:'#FDE68A' },
-      { dd:'cancelled', n: t.cancelled||0, l:'Cancelled',       c:'#991B1B', chip:'Need Follow-up',   chipC:'#991B1B', chipBg:'#FECACA' }
-    ];
-    document.getElementById('ov-kpi').innerHTML = kpis.map(function(k) {
-      return '<div class="kpi-card" ' + ddAttr(k.dd) + ' style="border-top:4px solid '+k.c+';">' +
-             '<div class="kpi-num" style="color:'+k.c+';">'+k.n+'</div>' +
-             '<div class="kpi-lbl">'+k.l+'</div>' +
-             '<span class="kpi-chip" style="background:'+k.chipBg+';color:'+k.chipC+';">'+k.chip+'</span>' +
-             '</div>';
-    }).join('');
+    // ─ The four numbers ─
+    document.getElementById('ov-kpi').innerHTML = [
+      { dd:'all',       n: t.total||0,     l:'Total Planned', note:(SCOPED ? MY_SCOPE : 'All Districts'), look:NUM_ALL },
+      { dd:'conducted', n: t.conducted||0, l:'Conducted',     note:'Completed',         look:NUM_HELD },
+      { dd:'pending',   n: pending,        l:'Pending',       note:'Planned + Delayed', look:NUM_WAIT },
+      { dd:'cancelled', n: t.cancelled||0, l:'Cancelled',     note:'Need Follow-up',    look:NUM_OFF }
+    ].map(function(k) { return numCard(k, ddAttr(k.dd)); }).join('');
 
-    // ─ Insight Row 2 ─
+    // ─ Four more, with a line on what each means ─
     var dists = d.districts || [];
-    var bestDist = dists.slice().sort(function(a,b){ return b.conducted - a.conducted; })[0] || {};
-    var topPurpose = (d.byPurpose || [])[0] || {};
-    var activeEmp  = d.activeEmployees || 0;
-    var dtfSess    = d.dtfSessions || 0;
-    var momReady   = d.momReady || 0;
-    var topStkPost = d.topStakeholderPost || '-';
-
     var insights = [
-      { dd:'all',   iconC:'#8B1212', val: pct + '%', lbl:'Success Rate',   sub: t.conducted+' of '+t.total+' meetings done' },
-      { dd:'staff', iconC:'#1D4ED8', val: activeEmp,  lbl:'Active Staff',   sub:'Employees who conducted meetings'           },
-      { dd:'group', iconC:'#065F46', val: dtfSess,    lbl:'Group Sessions', sub:'DTF / Training sessions held'               },
-      { dd:'mom',   iconC:'#7C3AED', val: momReady,   lbl:'MoM Prepared',  sub:'Meetings with documented MoM'               }
+      { dd:'all',   val: pct + '%',              lbl:'Success Rate',   sub: (t.conducted||0)+' of '+(t.total||0)+' meetings done', ring:pct },
+      { dd:'staff', val: d.activeEmployees || 0, lbl:'Active Staff',   sub:'Employees who conducted meetings', ic:'person', how:'n' },
+      { dd:'group', val: d.dtfSessions || 0,     lbl:'Group Sessions', sub:'DTF / Training sessions held',     ic:'people', how:'j' },
+      { dd:'mom',   val: d.momReady || 0,        lbl:'MoM Prepared',   sub:'Meetings with documented MoM',     ic:'doc',    how:'k' }
     ];
-    document.getElementById('ov-insights').innerHTML = insights.map(function(ins) {
-      return '<div class="insight-card" ' + ddAttr(ins.dd) + '>' +
-             '<div style="width:4px;border-radius:4px;background:'+ins.iconC+';align-self:stretch;flex-shrink:0;"></div>' +
-             '<div class="insight-body" style="padding-left:4px;">' +
-             '<div class="i-val" style="color:'+ins.iconC+';">'+ins.val+'</div>' +
-             '<div class="i-lbl">'+ins.lbl+'</div>' +
-             '<div class="i-sub">'+ins.sub+'</div>' +
-             '</div></div>';
+    document.getElementById('ov-insights').innerHTML = insights.map(function(x) {
+      return '<div class="insight-card" ' + ddAttr(x.dd) + '>' +
+        (x.ring == null ? '<span class="tile ' + x.how + '"><span class="ic i-' + x.ic + '"></span></span>' : '<span class="ring" style="--p:' + x.ring + '"></span>') +
+        '<div><div class="in-val">' + x.val + '</div><div class="in-lbl">' + x.lbl + '</div><div class="in-sub">' + x.sub + '</div></div></div>';
     }).join('');
 
     // ─ Month by month, so a number can be read against the month before ─
-    var _MONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    var _now  = new Date();
-    var thisMonthKey = _MONS[_now.getMonth()] + ' ' + _now.getFullYear();
+    var _now = new Date();
+    var thisMonthKey = _MONTHS[_now.getMonth()] + ' ' + _now.getFullYear();
     var mt = (d.monthTrend || []).slice(-12);
     var trendBox = document.getElementById('ov-trend');
-    if (trendBox) {
-      if (!mt.length) {
-        trendBox.innerHTML = '<div style="color:#9CA3AF;font-size:13px;padding:12px 0;">No conducted meetings yet</div>';
-      } else {
-        var peak = 1;
-        mt.forEach(function(m) { if ((m.count || 0) > peak) peak = m.count; });
-        var bars = mt.map(function(m) {
-          var running = (m.month === thisMonthKey);
-          var h = Math.max(5, Math.round((m.count / peak) * 120));
-          return '<div class="mo-bar" ' + ddAttr('month', m.month) + ' style="flex:1 1 0;min-width:52px;display:flex;flex-direction:column;align-items:center;">' +
-            '<div style="font-size:14px;font-weight:800;color:#111827;margin-bottom:6px;">' + m.count + '</div>' +
-            '<div style="width:100%;max-width:56px;height:120px;display:flex;align-items:flex-end;">' +
-              '<div style="width:100%;height:' + h + 'px;background:' + (running ? '#C98A8A' : EG) + ';border-radius:4px 4px 0 0;"></div>' +
-            '</div>' +
-            '<div style="font-size:11px;color:#6B7280;margin-top:8px;white-space:nowrap;">' + esc(m.month) + '</div>' +
-            '<div style="font-size:10px;color:#9CA3AF;height:13px;">' + (running ? 'so far' : '') + '</div>' +
-          '</div>';
-        }).join('');
-        var cur  = mt[mt.length - 1];
-        var prev = mt.length >= 2 ? mt[mt.length - 2] : null;
-        var line = '';
-        if (prev) {
-          // The month in progress is not a fair match for a finished one, so the
-          // sentence says which is which rather than printing a percentage.
-          line = cur.month === thisMonthKey
-            ? cur.count + ' conducted in ' + esc(cur.month) + ' so far, against ' + prev.count + ' in all of ' + esc(prev.month) + '.'
-            : cur.count + ' conducted in ' + esc(cur.month) + ', against ' + prev.count + ' in ' + esc(prev.month) + '.';
-        }
-        trendBox.innerHTML =
-          '<div style="overflow-x:auto;"><div style="display:flex;gap:10px;align-items:flex-end;min-width:' + (mt.length * 62) + 'px;">' + bars + '</div></div>' +
-          (line ? '<div style="font-size:12px;color:#6B7280;margin-top:12px;">' + line + '</div>' : '');
+    if (!mt.length) {
+      trendBox.innerHTML = noneMsg('No conducted meetings yet');
+    } else {
+      var peak = 1;
+      mt.forEach(function(m) { if ((m.count || 0) > peak) peak = m.count; });
+      var bars = mt.map(function(m) {
+        var running = m.month === thisMonthKey, h = Math.max(5, Math.round((m.count / peak) * 130));
+        return '<div class="mo-bar' + (running ? ' now' : '') + '" ' + ddAttr('month', m.month) + '><b>' + m.count + '</b>' +
+          '<div class="mo-track"><i style="height:' + h + 'px"></i></div><span>' + esc(m.month) + '</span><small>' + (running ? 'so far' : '') + '</small></div>';
+      }).join('');
+      var cur  = mt[mt.length - 1];
+      var prev = mt.length >= 2 ? mt[mt.length - 2] : null;
+      var line = '';
+      if (prev) {
+        // The month in progress is not a fair match for a finished one, so the
+        // sentence says which is which rather than printing a percentage.
+        line = cur.month === thisMonthKey
+          ? cur.count + ' conducted in ' + esc(cur.month) + ' so far, against ' + prev.count + ' in all of ' + esc(prev.month) + '.'
+          : cur.count + ' conducted in ' + esc(cur.month) + ', against ' + prev.count + ' in ' + esc(prev.month) + '.';
       }
+      trendBox.innerHTML = '<div class="wide"><div class="mo-bars">' + bars + '</div></div>' + (line ? '<p class="small">' + line + '</p>' : '');
     }
 
-    // ─ District Rank Board - ALL districts (incl. those with no meeting) ─
+    // ─ Best districts: the first five of ALL, those with no meeting included ─
     var dstat = {};
     dists.forEach(function(x){
       var nm = String(x.name || '').trim();
@@ -118,89 +84,50 @@
     });
     var sortedDists = Object.keys(dstat).map(function(k){ return dstat[k]; })
       .sort(function(a,b){ return b.conducted - a.conducted || String(a.name).localeCompare(String(b.name)); })
-      .slice(0, 5);   // Overview board shows only the top 5 districts
-    var medals = ['🥇','🥈','🥉'];
-    var rankHtml = sortedDists.map(function(di, i) {
-      var p   = di.total > 0 ? Math.round((di.conducted/di.total)*100) : 0;
-      var col = p>=80?'#065F46':p>=60?'#92400E':'#991B1B';
-      var right = di.total === 0
-        ? '<div class="rank-pct" style="color:#9CA3AF;font-style:italic;">No meeting</div>'
-        : '<div class="rank-count">'+di.conducted+'</div><div class="rank-pct" style="color:'+col+';">'+p+'% rate</div>';
-      return '<div class="rank-row" ' + ddAttr('district', di.name) + '>' +
-             '<div class="rank-num" style="background:' + (i<3?['#FEF9C3','#F3F4F6','#FFEDD5'][i]:'#F3F4F6') +
-             ';color:#374151;">' + (i<3 ? medals[i] : (i+1)) + '</div>' +
-             '<div style="flex:1;min-width:0;">' +
-             '<div class="rank-name">'+esc(di.name)+'</div>' +
-             '</div>' +
-             '<div class="rank-right">' + right + '</div></div>';
-    }).join('') || '<div style="color:#9CA3AF;font-size:13px;">No data</div>';
-    document.getElementById('ov-dist-rank').innerHTML = rankHtml;
+      .slice(0, 5);
+    document.getElementById('ov-dist-rank').innerHTML = sortedDists.map(function(di, i) {
+      var rate = di.total > 0 ? Math.round((di.conducted/di.total)*100) : 0;
+      return '<div class="rank-row" ' + ddAttr('district', di.name) + '><span class="rank-num r' + (i + 1) + '">' + (i + 1) + '</span>' +
+        '<span class="rank-name">' + esc(di.name) + '</span><span class="rank-right">' +
+        (di.total === 0 ? '<small>No meeting</small>' : '<b>' + di.conducted + '</b><small>' + rate + '% rate</small>') + '</span></div>';
+    }).join('') || noneMsg('No data');
 
-    // ─ Purpose bars ─
-    var purps = (d.byPurpose || []).slice(0, 5);
-    var maxP  = purps.reduce(function(m,x){ return Math.max(m,x.count||0); },1);
-    var purpColors = ['#8B1212','#B91C1C','#10B981','#3B82F6','#8B5CF6','#EC4899','#14B8A6','#F97316'];
-    document.getElementById('ov-purposes').innerHTML = purps.map(function(pu,i) {
-      return '<div class="pu-row" ' + ddAttr('purpose', pu.name) + ' style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #F3F4F6;">' +
-             '<div style="font-size:13px;color:#374151;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+esc(pu.name)+'">'+esc(pu.name)+'</div>' +
-             '<div style="font-size:15px;font-weight:800;color:'+EG+';flex-shrink:0;">'+pu.count+'</div></div>';
-    }).join('') || '<div style="color:#9CA3AF;font-size:13px;">No data</div>';
+    // ─ Purposes ─
+    document.getElementById('ov-purposes').innerHTML = (d.byPurpose || []).slice(0, 5).map(function(pu) {
+      return '<div class="pu-row" ' + ddAttr('purpose', pu.name) + '><span title="' + esc(pu.name) + '">' + esc(pu.name) + '</span><b>' + pu.count + '</b></div>';
+    }).join('') || noneMsg('No data');
 
     // ─ Department table: planned and conducted per department ─
     var depts = d.byDepartment || [];
-    var deptBox = document.getElementById('ov-depts');
-    if (deptBox) {
-      var maxDc = depts.reduce(function(m,x){ return Math.max(m, x.conducted||0); }, 1);
-      deptBox.innerHTML = (depts.length === 0
-        ? '<div style="color:#9CA3AF;font-size:13px;padding:12px 0;">No meeting has a department yet</div>'
-        : '<table class="rep-table"><thead><tr><th>Department</th><th style="text-align:right;">Meetings</th>' +
-          '<th style="text-align:right;">Conducted</th><th style="width:34%;"></th></tr></thead><tbody>' +
-          depts.map(function(x) {
-            return '<tr ' + ddAttr('dept', x.name) + '><td><strong>'+esc(x.name)+'</strong></td>' +
-                   '<td style="text-align:right;color:#6B7280;">'+x.total+'</td>' +
-                   '<td style="text-align:right;font-weight:800;color:#065F46;">'+x.conducted+'</td>' +
-                   '<td><div class="prog-wrap"><div class="prog-fill" style="width:'+Math.round((x.conducted/maxDc)*100)+'%;background:'+EG+';"></div></div></td></tr>';
-          }).join('') + '</tbody></table>') +
-        (d.deptNotRecorded ? '<div style="font-size:11px;color:#9CA3AF;margin-top:8px;">' + d.deptNotRecorded +
-          ' meeting' + (d.deptNotRecorded === 1 ? ' was' : 's were') + ' planned before the department was asked and ' +
-          (d.deptNotRecorded === 1 ? 'is' : 'are') + ' not counted here.</div>' : '');
-    }
+    var maxDc = depts.reduce(function(m,x){ return Math.max(m, x.conducted||0); }, 1);
+    document.getElementById('ov-depts').innerHTML = (depts.length === 0
+      ? noneMsg('No meeting has a department yet')
+      : repTable(['Department', '>Meetings', '>Conducted', ''], depts.map(function(x) {
+          return '<tr ' + ddAttr('dept', x.name) + '><td><strong>' + esc(x.name) + '</strong></td><td class="c-n">' + x.total + '</td>' +
+                 '<td class="c-n"><strong>' + x.conducted + '</strong></td><td class="c-bar">' + progBar(x.conducted / maxDc) + '</td></tr>';
+        }))) +
+      (d.deptNotRecorded ? '<p class="small">' + d.deptNotRecorded +
+        ' meeting' + (d.deptNotRecorded === 1 ? ' was' : 's were') + ' planned before the department was asked and ' +
+        (d.deptNotRecorded === 1 ? 'is' : 'are') + ' not counted here.</p>' : '');
 
-    // ─ Types as chips with bars ─
-    var types  = d.byType || [];
-    var maxT   = types.reduce(function(m,x){ return Math.max(m,x.count||0); },1);
-    var tIco   = {'One-on-One':'👤','Group/Joint Meeting':'👥','Field Visit':'🌾'};
-    var tColor = {'One-on-One':'#8B1212','Group/Joint Meeting':'#3B82F6','Field Visit':'#14B8A6'};
+    // ─ Types, each with its drawing ─
+    var types = d.byType || [];
+    var maxT  = types.reduce(function(m,x){ return Math.max(m,x.count||0); },1);
+    var tArt  = { 'One-on-One':'one', 'Group/Joint Meeting':'group', 'Field Visit':'field' };
     document.getElementById('ov-types').innerHTML = types.map(function(tp) {
-      var p = Math.round((tp.count/maxT)*100);
-      var c = tColor[tp.name] || '#6B7280';
-      return '<div ' + ddAttr('type', tp.name) + ' style="flex:1;min-width:150px;background:#FAFAFA;border:1px solid #E8EAF0;border-radius:12px;padding:14px 16px;">' +
-             '<div style="font-size:26px;margin-bottom:7px;">'+(tIco[tp.name]||'📌')+'</div>' +
-             '<div style="font-size:13.5px;font-weight:800;color:#111;">'+(tp.count)+'</div>' +
-             '<div style="font-size:11px;font-weight:600;color:#6B7280;margin-top:2px;">'+tp.name+'</div>' +
-             '<div class="prog-wrap" style="margin-top:10px;"><div class="prog-fill" style="width:'+p+'%;background:'+c+';"></div></div></div>';
-    }).join('') || '<div style="color:#9CA3AF;font-size:13px;">No data</div>';
+      return '<div class="type-card" ' + ddAttr('type', tp.name) + '><span class="art ' + (tArt[tp.name] || 'one') + '"></span>' +
+        '<div><b>' + tp.count + '</b><span>' + esc(tp.name) + '</span></div>' + progBar(tp.count / maxT) + '</div>';
+    }).join('') || noneMsg('No data');
 
     // ─ Recent conducted table ─
     var rec = d.recentConducted || [];
     document.getElementById('ov-recent').innerHTML = rec.length === 0
-      ? '<div style="color:#9CA3AF;font-size:13px;padding:20px 0;text-align:center;">No conducted meetings yet</div>'
-      : '<table class="rep-table"><thead><tr>' +
-        '<th>Date</th><th>District</th><th>Met With</th><th>Designation</th>' +
-        '<th>Employee</th><th>Role</th><th>Purpose</th><th>Type</th><th>Meeting ID</th>' +
-        '</tr></thead><tbody>' +
-        rec.map(function(r) {
-          return '<tr><td style="white-space:nowrap;font-size:11.5px;font-weight:600;">'+esc(r.conductDate)+'</td>' +
-                 '<td><span style="font-weight:600;">'+esc(distLabel(r.district))+'</span></td>' +
-                 '<td><strong>'+esc(r.stakeholderName)+'</strong></td>' +
-                 '<td style="font-size:11px;color:#6B7280;">'+esc(r.stakeholderPost)+
-                   (r.department ? '<br><span style="font-size:10px;color:#1D4ED8;">'+esc(r.department)+'</span>' : '')+'</td>' +
-                 '<td>'+esc(r.employeeName)+'</td>' +
-                 '<td style="font-size:11px;color:#6B7280;">'+esc(r.post)+'</td>' +
-                 '<td>'+esc(r.purpose)+'</td>' +
-                 '<td><span class="badge-type">'+esc(r.meetingType)+'</span></td>' +
-                 '<td><span style="font-size:10.5px;color:#9CA3AF;white-space:nowrap;">'+esc(r.meetingId)+'</span></td></tr>';
-        }).join('') + '</tbody></table>';
+      ? noneMsg('No conducted meetings yet')
+      : repTable(['Date', 'District', 'Met With', 'Designation', 'Employee', 'Role', 'Purpose', 'Type', 'Meeting ID'], rec.map(function(r) {
+          return '<tr>' + cell(r.conductDate, 'c-day') + cell(distLabel(r.district), 'c-b') + cell(r.stakeholderName, 'c-b') +
+            '<td class="c-s">' + esc(r.stakeholderPost) + (r.department ? '<br>' + esc(r.department) : '') + '</td>' +
+            cell(r.employeeName) + cell(r.post, 'c-s') + cell(r.purpose) + '<td>' + tag(r.meetingType) + '</td>' + cell(r.meetingId, 'c-id') + '</tr>';
+        }));
 
     ensureOutcomes();
   }
@@ -216,15 +143,11 @@
     Awaiting:'Awaiting response',     Nothing:'Nothing concrete yet',
     Other:'Other'
   };
-  var OUTCOME_COLOR = {
-    Commitment:'#065F46', Information:'#1D4ED8', Permission:'#0F766E',
-    Courtesy:'#92400E',   Awaiting:'#9a5b0e',    Nothing:'#6B7280',
-    Other:'#7C3AED'
-  };
+  var OUTCOME_ICON = { Commitment:'ok', Information:'doc', Permission:'key', Courtesy:'people', Awaiting:'clock', Nothing:'more', Other:'more' };
   function renderOutcomes(boxId, pick) {
     var box = document.getElementById(boxId || 'ov-outcomes');
     if (!box) return;
-    if (!_allMeetings) { box.innerHTML = '<div style="color:#9CA3AF;font-size:13px;padding:12px 0;">Loading…</div>'; return; }
+    if (!_allMeetings) { box.innerHTML = noneMsg('Loading…'); return; }
     var counts = {}, answered = 0, concrete = 0;
     _allMeetings.forEach(function(m) {
       if (distMiss(pick, m.district)) return;
@@ -236,7 +159,7 @@
       if (OUTCOME_CONCRETE[o]) concrete++;
     });
     if (!answered) {
-      box.innerHTML = '<div style="color:#9CA3AF;font-size:13px;padding:12px 0;">No outcomes recorded yet. The question was added to the conduct form on 16 September, so this fills up as new meetings are conducted.</div>';
+      box.innerHTML = noneMsg('No outcomes recorded yet. The question was added to the conduct form on 16 September, so this fills up as new meetings are conducted.');
       return;
     }
     var conductedTotal = 0;
@@ -247,26 +170,20 @@
     var rate  = Math.round(concrete / answered * 100);
     var share = conductedTotal ? Math.round(answered / conductedTotal * 100) : 0;
     var html =
-      '<div style="font-size:13px;color:#374151;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:8px;padding:10px 14px;margin-bottom:14px;">' +
-        '<strong>' + answered + ' of ' + conductedTotal + '</strong> conducted meetings have answered this question so far (' + share + '%). ' +
-        'The figures below describe those ' + answered + ', not the whole ' + conductedTotal + '.' +
-      '</div>' +
-      '<div class="kpi-grid" style="margin-bottom:14px;">' +
-      '<div class="kpi-card" style="border-top:4px solid #065F46;"><div class="kpi-num" style="color:#065F46;">' + rate + '%</div><div class="kpi-lbl">Produced Something</div><span class="kpi-chip" style="background:#E5E7EB;color:#4B5563;">of the ' + answered + ' answered</span></div>' +
-      '<div class="kpi-card" style="border-top:4px solid #1D4ED8;"><div class="kpi-num" style="color:#1D4ED8;">' + concrete + '</div><div class="kpi-lbl">Concrete Outcomes</div><span class="kpi-chip" style="background:#DBEAFE;color:#1E40AF;">commitment, data, permission</span></div>' +
-      '<div class="kpi-card" style="border-top:4px solid #6B7280;"><div class="kpi-num" style="color:#6B7280;">' + answered + '</div><div class="kpi-lbl">Meetings Answered</div><span class="kpi-chip" style="background:#E5E7EB;color:#4B5563;">out of ' + conductedTotal + '</span></div>' +
-      '</div><div style="display:flex;flex-wrap:wrap;gap:10px;">';
+      '<div class="note-line"><strong>' + answered + ' of ' + conductedTotal + '</strong> conducted meetings have answered this question so far (' + share + '%). ' +
+        (answered < conductedTotal ? 'The figures below describe those ' + answered + ', not the whole ' + conductedTotal + '.' : '') + '</div>' +
+      '<div class="kpi-grid three">' +
+        numCard({ n:rate + '%', l:'Produced Something', note:'of the ' + answered + ' answered',   ic:'ok',     how:'m' }) +
+        numCard({ n:concrete,   l:'Concrete Outcomes',  note:'commitment, data, permission',       ic:'doc',    how:'k' }) +
+        numCard({ n:answered,   l:'Meetings Answered',  note:'out of ' + conductedTotal,           ic:'people', how:'n' }) +
+      '</div><div class="oc-tiles">';
     Object.keys(OUTCOME_LABEL).forEach(function(k) {
       if (!counts[k]) return;
-      var on = _outcomeOpen[box.id] === k;
-      html += '<div class="oc-tile" data-oc="' + k + '" title="Click to see these meetings" ' +
-        'style="cursor:pointer;border:1px solid ' + (on ? OUTCOME_COLOR[k] : '#E5E7EB') + ';border-left:4px solid ' + OUTCOME_COLOR[k] +
-        ';background:' + (on ? '#F9FAFB' : '#fff') + ';border-radius:8px;padding:8px 14px;min-width:150px;">' +
-        '<div style="font-size:20px;font-weight:800;color:' + OUTCOME_COLOR[k] + ';">' + counts[k] + '</div>' +
-        '<div style="font-size:11.5px;color:#6B7280;">' + OUTCOME_LABEL[k] + (on ? ' &#9652;' : ' &#9662;') + '</div></div>';
+      html += '<button type="button" class="oc-tile' + (_outcomeOpen[box.id] === k ? ' on' : '') + '" data-oc="' + k + '" title="Click to see these meetings">' +
+        '<span class="ic i-' + OUTCOME_ICON[k] + (OUTCOME_CONCRETE[k] ? ' did' : '') + '"></span><b>' + counts[k] + '</b><span>' + OUTCOME_LABEL[k] + '</span></button>';
     });
-    html += '</div><div style="font-size:11px;color:#9CA3AF;margin-top:10px;">A courtesy visit is a normal part of the work, not a poor result. Click any outcome to see those meetings.</div>' +
-      '<div class="oc-detail" style="margin-top:12px;"></div>';
+    html += '</div><p class="small">A courtesy visit is a normal part of the work, not a poor result. Tap any outcome to see those meetings.</p>' +
+      '<div class="oc-detail"></div>';
     box.innerHTML = html;
 
     // A count on its own cannot be acted on. Opening it lists the meetings
@@ -284,27 +201,13 @@
         if (distMiss(pick, m.district)) return false;
         return String(m.outcome || '').trim() === openKey;
       }).sort(function(a, b){ return relDayTs(b.conductDate || b.date) - relDayTs(a.conductDate || a.date); });
-      var det = box.querySelector('.oc-detail');
-      det.innerHTML =
-        '<div style="font-size:12px;font-weight:700;color:' + OUTCOME_COLOR[openKey] + ';margin-bottom:8px;">' +
-          OUTCOME_LABEL[openKey] + ' (' + rows.length + ')</div>' +
-        '<div style="overflow-x:auto;"><table class="rep-table"><thead><tr>' +
-        '<th>Date</th><th>District</th><th>Officer</th><th>Met With</th><th>Designation</th><th>Purpose</th><th>Record</th>' +
-        '</tr></thead><tbody>' +
-        rows.map(function(m) {
-          var links = [];
-          if (m.momUrl)   links.push('<a href="' + esc(m.momUrl)   + '" target="_blank" rel="noopener" style="color:#1D4ED8;font-weight:600;text-decoration:none;">MoM</a>');
-          if (m.photoUrl) links.push('<a href="' + esc(m.photoUrl) + '" target="_blank" rel="noopener" style="color:#0F766E;font-weight:600;text-decoration:none;">Photos</a>');
-          if (m.govtMom)  links.push('<a href="' + esc(String(m.govtMom).split(/\s*,\s*/)[0]) + '" target="_blank" rel="noopener" style="color:#7B1010;font-weight:600;text-decoration:none;">Govt MoM</a>');
-          return '<tr>' +
-            '<td style="white-space:nowrap;font-size:11.5px;">' + esc(m.conductDate || m.date) + '</td>' +
-            '<td>' + esc(distLabel(m.district)) + (m.stakeholderBlock ? '<br><span style="font-size:10px;color:#9CA3AF;">' + esc(m.stakeholderBlock) + ' block</span>' : '') + '</td>' +
-            '<td style="font-size:11.5px;">' + esc(m.employeeName) + '</td>' +
-            '<td><strong>' + esc(m.stakeholderName) + '</strong></td>' +
-            '<td style="font-size:11px;color:#6B7280;">' + esc(m.stakeholderPost) + '</td>' +
-            '<td style="font-size:11.5px;">' + esc(m.purpose) + '</td>' +
-            '<td style="white-space:nowrap;font-size:11.5px;">' + (links.join(' &nbsp;|&nbsp; ') || '<span style="color:#9CA3AF;">-</span>') + '</td></tr>';
-        }).join('') + '</tbody></table></div>';
+      box.querySelector('.oc-detail').innerHTML = '<div class="sub-title">' + OUTCOME_LABEL[openKey] + ' (' + rows.length + ')</div>' +
+        '<div class="wide">' + repTable(['Date', 'District', 'Officer', 'Met With', 'Designation', 'Purpose', 'Record'], rows.map(function(m) {
+          return '<tr>' + cell(m.conductDate || m.date, 'c-day') +
+            '<td>' + esc(distLabel(m.district)) + (m.stakeholderBlock ? '<div class="c-s">' + esc(m.stakeholderBlock) + ' block</div>' : '') + '</td>' +
+            cell(m.employeeName) + cell(m.stakeholderName, 'c-b') + cell(m.stakeholderPost, 'c-s') + cell(m.purpose) +
+            '<td><div class="keys">' + (meetingPapers(m) || '-') + '</div></td></tr>';
+        })) + '</div>';
     }
   }
   // The meeting list, read once for whoever needs it first (outcomes, a drill-down).
@@ -324,7 +227,7 @@
     ensureMeetings(function(ok) {
       if (ok) { renderOutcomes('ov-outcomes'); return; }
       var b = document.getElementById('ov-outcomes');
-      if (b) b.innerHTML = '<div style="color:#9CA3AF;font-size:13px;padding:12px 0;">Could not load outcome data</div>';
+      if (b) b.innerHTML = noneMsg('Could not load outcome data');
     });
   }
 

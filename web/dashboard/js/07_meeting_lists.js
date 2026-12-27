@@ -1,3 +1,30 @@
+  // ── One table for all these lists ─────────────────────────────
+  // District, Block, State and Zone Meetings show the same columns, State and Zone
+  // the district as well. On a phone style.css makes a card of each row.
+  //   o.district  the district column
+  //   o.blocks    the blocks, under the employee
+  //   o.feedback  "Send feedback" on a meeting that was held
+  function meetingTable(rows, o) {
+    function two(big, small) { return '<div class="n">' + esc(big) + '</div>' + (small ? '<div class="s">' + esc(small) + '</div>' : ''); }
+    return '<div class="mtable-wrap"><table class="mtable"><thead><tr><th>#</th><th>Date</th><th>Status</th>' + (o.district ? '<th>District</th>' : '') +
+      '<th>Employee</th><th>Stakeholder</th><th>Purpose</th><th>Details</th><th>ID</th></tr></thead><tbody>' +
+      rows.map(function(r, i) {
+        var st = r.status || 'Planned', held = st === 'Conducted', blocks = o.blocks ? dmBlocksOf(r).join(', ') : '';
+        var said = held ? r.keyPoints : r.reason;
+        var links = fileLinks(r, held) + (held && o.feedback ? '<button type="button" class="key sm i-mail btn-feedback" data-mid="' + esc(r.meetingId) +
+          '" data-who="' + esc(r.employeeName) + '" data-with="' + esc(r.adhikariName) + '">Send feedback</button>' : '');
+        return '<tr><td class="c-n">' + (i + 1) + '</td>' +
+          '<td class="c-date">' + esc(held && r.conductDate ? r.conductDate : r.date) + '</td>' +
+          '<td class="c-st">' + statusTag(st) + '</td>' + (o.district ? '<td class="c-dist">' + esc(r.district) + '</td>' : '') +
+          '<td class="c-emp">' + two(r.employeeName, blocks) + (r.designation ? '<div class="s">' + esc(r.designation) + '</div>' : '') + '</td>' +
+          '<td class="c-who">' + two(r.adhikariName, r.adhikariPost) + '</td>' +
+          '<td class="c-why"><div>' + esc(r.purpose) + '</div>' + (r.type ? '<div class="s">' + esc(r.type) + '</div>' : '') + '</td>' +
+          '<td class="c-det">' + (said ? '<div class="kp' + (held ? '' : ' why') + '">' + esc(said) + '</div>' : '') + (links ? '<div class="links">' + links + '</div>' : '') +
+            (held && r.colleagueName ? '<div class="foot">Sathi: ' + esc(r.colleagueName) + (r.colleaguePost ? ' (' + esc(r.colleaguePost) + ')' : '') + '</div>' : '') + '</td>' +
+          '<td class="c-id">' + esc(r.meetingId) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
   // ── District Meetings ─────────────────────────────────────────
   var _dmAll   = [];
   var _dmMonth = new Date().getMonth();
@@ -11,9 +38,7 @@
     _dmYear  = new Date().getFullYear();
     dmUpdateLabel();
     var _dmt = document.getElementById('dm-title');
-    if (_dmt) _dmt.textContent = _dmMode === 'block'
-      ? '🏘️ Block Meetings - ' + (SESSION.block || '')
-      : '🏢 District Meetings - ' + ACTIVE_DISTRICT;
+    if (_dmt) _dmt.textContent = _dmMode === 'block' ? (SESSION.block || '') : ACTIVE_DISTRICT;
     var now = Date.now();
     if (!force && _distCache.data && (now - _distCache.ts) < _CACHE_TTL) {
       _dmAll = _distCache.data;
@@ -26,8 +51,7 @@
       _dmAll = _dmStored;
       dmRender();
     } else {
-      document.getElementById('dm-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">⏳</div><p>Loading...</p></div>';
+      document.getElementById('dm-content').innerHTML = waitBox();
       document.getElementById('dm-count').textContent = '';
     }
     gasFetch(_dmMode === 'block' ? 'getBlockAllMeetings' : 'getDistrictAllMeetings', { district: ACTIVE_DISTRICT }, function(list) {
@@ -38,8 +62,7 @@
       dmRender();
     }, function() {
       if (_dmStored && _dmStored.length) return;
-      document.getElementById('dm-content').innerHTML =
-        '<div class="empty-state"><p style="color:#DC2626;">Failed to load. Please try again.</p></div>';
+      document.getElementById('dm-content').innerHTML = failBox('Failed to load. Please try again.');
     });
   }
 
@@ -49,7 +72,6 @@
     // Up to a year ahead, so meetings planned for later can be looked at (12 Oct 2026).
     var isCurrent = (_dmYear * 12 + _dmMonth) >= (now.getFullYear() * 12 + now.getMonth() + 12);
     document.getElementById('dm-next-btn').disabled = isCurrent;
-    document.getElementById('dm-next-btn').style.opacity = isCurrent ? '0.4' : '1';
   }
   function dmPrevMonth() { _dmMonth--; if (_dmMonth < 0) { _dmMonth = 11; _dmYear--; } dmUpdateLabel(); dmRender(); }
   function dmNextMonth() {
@@ -113,90 +135,10 @@
       ? filtered.length + ' meeting' + (filtered.length > 1 ? 's' : '') + ' in ' + _MONTHS[_dmMonth] + ' ' + _dmYear
       : '';
 
-    if (!filtered.length) {
-      document.getElementById('dm-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">🏢</div>' +
-        '<p>No meetings in ' + _MONTHS[_dmMonth] + ' ' + _dmYear + '</p></div>';
-      return;
-    }
-
-    var STATUS_STYLE = {
-      'Planned':   'background:#EFF6FF;color:#1D4ED8;',
-      'Follow-up': 'background:#F3E8FF;color:#7C3AED;',
-      'Conducted': 'background:#D1FAE5;color:#065F46;',
-      'Postponed': 'background:#FEF3C7;color:#92400E;',
-      'Cancelled': 'background:#FEE2E2;color:#991B1B;'
-    };
-    var STATUS_ICON = { 'Planned':'📅', 'Follow-up':'🔁', 'Conducted':'✅', 'Postponed':'🔄', 'Cancelled':'❌' };
-
-    var html =
-      '<div style="overflow-x:auto;">' +
-      '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
-      '<thead><tr style="background:#F3F4F6;border-bottom:2px solid #E5E7EB;">' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">#</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">Date</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Status</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Employee</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Stakeholder</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Purpose</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Details</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">ID</th>' +
-      '</tr></thead><tbody>';
-
-    filtered.forEach(function(r, i) {
-      var st2   = r.status || 'Planned';
-      var stCss = STATUS_STYLE[st2] || 'background:#F3F4F6;color:#374151;';
-      var stIco = STATUS_ICON[st2]  || '';
-      var dateLabel = (st2 === 'Conducted' && r.conductDate) ? r.conductDate : r.date;
-
-      var details = '';
-      if (st2 === 'Conducted') {
-        if (r.keyPoints) details += '<div style="color:#374151;">' + esc(r.keyPoints) + '</div>';
-        var links = '';
-        if (r.momLink)   links += '<a href="' + esc(r.momLink)   + '" target="_blank" class="rep-link rep-link-mom" style="margin-right:4px;">MoM</a>';
-        if (r.photoLink) links += '<a href="' + esc(r.photoLink) + '" target="_blank" class="rep-link rep-link-photo">Photos</a>';
-        if (links) details += '<div style="margin-top:3px;">' + links + '</div>';
-        if (r.colleagueName) details += '<div style="color:#9CA3AF;font-size:11px;margin-top:2px;">Sathi: ' + esc(r.colleagueName) + (r.colleaguePost ? ' (' + esc(r.colleaguePost) + ')' : '') + '</div>';
-        // A district lead can send the officer feedback (12 Oct 2026); block staff only read.
-        if (_dmMode === 'district' && SESSION.role !== 'Field') {
-          details += '<div style="margin-top:5px;"><button class="btn-feedback" data-mid="' + esc(r.meetingId) +
-                     '" data-who="' + esc(r.employeeName) + '" data-with="' + esc(r.adhikariName) +
-                     '">✉ Send feedback</button></div>';
-        }
-      } else if (r.reason) {
-        details = '<span style="color:#92400E;font-size:11px;">' + esc(r.reason) + '</span>';
-      }
-
-      if (r.docUrl) details += '<div style="margin-top:3px;"><a href="' + esc(r.docUrl) + '" target="_blank" class="rep-link" style="background:#0F766E;color:#fff;">📎 Documents</a></div>';
-      var rowBg = i % 2 === 0 ? '#ffffff' : '#F9FAFB';
-      var _bl = dmBlocksOf(r);
-      html +=
-        '<tr style="background:' + rowBg + ';border-bottom:1px solid #F3F4F6;vertical-align:top;">' +
-          '<td style="padding:8px 6px;color:#9CA3AF;">' + (i+1) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;color:#374151;">' + esc(dateLabel) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;">' +
-            '<span style="' + stCss + 'font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">' + stIco + ' ' + st2 + '</span>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="font-weight:600;color:#111827;">' + esc(r.employeeName) + '</div>' +
-            (_bl.length ? '<div style="color:#9CA3AF;font-size:10.5px;">' + esc(_bl.join(', ')) + '</div>' : '') +
-            '<div style="color:#6B7280;font-size:11px;">' + esc(r.designation) + '</div>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="font-weight:600;color:#111827;">' + esc(r.adhikariName) + '</div>' +
-            '<div style="color:#6B7280;font-size:11px;">' + esc(r.adhikariPost) + '</div>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="color:#374151;">' + esc(r.purpose) + '</div>' +
-            (r.type ? '<div style="color:#6B7280;font-size:11px;">' + esc(r.type) + '</div>' : '') +
-          '</td>' +
-          '<td style="padding:8px 6px;max-width:200px;">' + details + '</td>' +
-          '<td style="padding:8px 6px;color:#9CA3AF;font-size:10px;white-space:nowrap;">' + esc(r.meetingId) + '</td>' +
-        '</tr>';
-    });
-
-    html += '</tbody></table></div>';
-    document.getElementById('dm-content').innerHTML = html;
+    // A district lead can send the officer feedback (12 Oct 2026); block staff only read.
+    document.getElementById('dm-content').innerHTML = filtered.length
+      ? meetingTable(filtered, { blocks: true, feedback: _dmMode === 'district' && SESSION.role !== 'Field' })
+      : emptyBox('cal', 'No meetings in ' + _MONTHS[_dmMonth] + ' ' + _dmYear);
     bindFeedbackButtons('dm-content');
   }
 
@@ -254,8 +196,7 @@
       smBuildDistrictFilter();
       smRender();
     } else {
-      document.getElementById('sm-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">⏳</div><p>Loading...</p></div>';
+      document.getElementById('sm-content').innerHTML = waitBox();
       document.getElementById('sm-count').textContent = '';
     }
     gasFetch('getStateAllMeetings', {}, function(list) {
@@ -266,8 +207,7 @@
       smRender();
     }, function() {
       if (_smStored && _smStored.length) return;
-      document.getElementById('sm-content').innerHTML =
-        '<div class="empty-state"><p style="color:#DC2626;">Failed to load. Please try again.</p></div>';
+      document.getElementById('sm-content').innerHTML = failBox('Failed to load. Please try again.');
     });
   }
 
@@ -282,7 +222,6 @@
     document.getElementById('sm-month-label').textContent = _MONTHS[_smMonth] + ' ' + _smYear;
     var isCurrent = (_smYear * 12 + _smMonth) >= (now.getFullYear() * 12 + now.getMonth() + 12);   // a year ahead
     document.getElementById('sm-next-btn').disabled = isCurrent;
-    document.getElementById('sm-next-btn').style.opacity = isCurrent ? '0.4' : '1';
   }
   function smPrevMonth() { _smMonth--; if (_smMonth < 0) { _smMonth = 11; _smYear--; } smUpdateLabel(); smRender(); }
   function smNextMonth() {
@@ -323,85 +262,9 @@
       ? filtered.length + ' meeting' + (filtered.length > 1 ? 's' : '') + ' in ' + _MONTHS[_smMonth] + ' ' + _smYear
       : '';
 
-    if (!filtered.length) {
-      document.getElementById('sm-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">🗺️</div>' +
-        '<p>No meetings in ' + _MONTHS[_smMonth] + ' ' + _smYear + '</p></div>';
-      return;
-    }
-
-    var STATUS_STYLE = {
-      'Planned':'background:#EFF6FF;color:#1D4ED8;', 'Follow-up':'background:#F3E8FF;color:#7C3AED;',
-      'Conducted':'background:#D1FAE5;color:#065F46;', 'Postponed':'background:#FEF3C7;color:#92400E;',
-      'Cancelled':'background:#FEE2E2;color:#991B1B;'
-    };
-    var STATUS_ICON = { 'Planned':'📅','Follow-up':'🔁','Conducted':'✅','Postponed':'🔄','Cancelled':'❌' };
-
-    var html =
-      '<div style="overflow-x:auto;">' +
-      '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
-      '<thead><tr style="background:#F3F4F6;border-bottom:2px solid #E5E7EB;">' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">#</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">Date</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Status</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">District</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Employee</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Stakeholder</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Purpose</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Details</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">ID</th>' +
-      '</tr></thead><tbody>';
-
-    filtered.forEach(function(r, i) {
-      var st2   = r.status || 'Planned';
-      var stCss = STATUS_STYLE[st2] || 'background:#F3F4F6;color:#374151;';
-      var stIco = STATUS_ICON[st2]  || '';
-      var dateLabel = (st2 === 'Conducted' && r.conductDate) ? r.conductDate : r.date;
-
-      var details = '';
-      if (st2 === 'Conducted') {
-        if (r.keyPoints) details += '<div style="color:#374151;">' + esc(r.keyPoints) + '</div>';
-        var links = '';
-        if (r.momLink)   links += '<a href="' + esc(r.momLink)   + '" target="_blank" class="rep-link rep-link-mom" style="margin-right:4px;">MoM</a>';
-        if (r.photoLink) links += '<a href="' + esc(r.photoLink) + '" target="_blank" class="rep-link rep-link-photo">Photos</a>';
-        if (links) details += '<div style="margin-top:3px;">' + links + '</div>';
-        if (r.colleagueName) details += '<div style="color:#9CA3AF;font-size:11px;margin-top:2px;">Sathi: ' + esc(r.colleagueName) + (r.colleaguePost ? ' (' + esc(r.colleaguePost) + ')' : '') + '</div>';
-        details += '<div style="margin-top:5px;"><button class="btn-feedback" data-mid="' + esc(r.meetingId) +
-                   '" data-who="' + esc(r.employeeName) + '" data-with="' + esc(r.adhikariName) +
-                   '">✉ Send feedback</button></div>';
-      } else if (r.reason) {
-        details = '<span style="color:#92400E;font-size:11px;">' + esc(r.reason) + '</span>';
-      }
-
-      if (r.docUrl) details += '<div style="margin-top:3px;"><a href="' + esc(r.docUrl) + '" target="_blank" class="rep-link" style="background:#0F766E;color:#fff;">📎 Documents</a></div>';
-      var rowBg = i % 2 === 0 ? '#ffffff' : '#F9FAFB';
-      html +=
-        '<tr style="background:' + rowBg + ';border-bottom:1px solid #F3F4F6;vertical-align:top;">' +
-          '<td style="padding:8px 6px;color:#9CA3AF;">' + (i+1) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;color:#374151;">' + esc(dateLabel) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;">' +
-            '<span style="' + stCss + 'font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">' + stIco + ' ' + st2 + '</span>' +
-          '</td>' +
-          '<td style="padding:8px 6px;color:#374151;font-weight:600;">' + esc(r.district) + '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="font-weight:600;color:#111827;">' + esc(r.employeeName) + '</div>' +
-            '<div style="color:#6B7280;font-size:11px;">' + esc(r.designation) + '</div>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="font-weight:600;color:#111827;">' + esc(r.adhikariName) + '</div>' +
-            '<div style="color:#6B7280;font-size:11px;">' + esc(r.adhikariPost) + '</div>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="color:#374151;">' + esc(r.purpose) + '</div>' +
-            (r.type ? '<div style="color:#6B7280;font-size:11px;">' + esc(r.type) + '</div>' : '') +
-          '</td>' +
-          '<td style="padding:8px 6px;max-width:200px;">' + details + '</td>' +
-          '<td style="padding:8px 6px;color:#9CA3AF;font-size:10px;white-space:nowrap;">' + esc(r.meetingId) + '</td>' +
-        '</tr>';
-    });
-
-    html += '</tbody></table></div>';
-    document.getElementById('sm-content').innerHTML = html;
+    document.getElementById('sm-content').innerHTML = filtered.length
+      ? meetingTable(filtered, { district: true, feedback: true })
+      : emptyBox('cal', 'No meetings in ' + _MONTHS[_smMonth] + ' ' + _smYear);
     bindFeedbackButtons('sm-content');
   }
 
@@ -459,8 +322,7 @@
       zmBuildDistrictFilter();
       zmRender();
     } else {
-      document.getElementById('zm-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">⏳</div><p>Loading...</p></div>';
+      document.getElementById('zm-content').innerHTML = waitBox();
       document.getElementById('zm-count').textContent = '';
     }
     gasFetch('getZoneAllMeetings', {}, function(list) {
@@ -471,8 +333,7 @@
       zmRender();
     }, function() {
       if (_zmStored && _zmStored.length) return;
-      document.getElementById('zm-content').innerHTML =
-        '<div class="empty-state"><p style="color:#DC2626;">Failed to load. Please try again.</p></div>';
+      document.getElementById('zm-content').innerHTML = failBox('Failed to load. Please try again.');
     });
   }
 
@@ -490,7 +351,6 @@
     document.getElementById('zm-month-label').textContent = _MONTHS[_zmMonth] + ' ' + _zmYear;
     var isCurrent = (_zmYear === now.getFullYear() && _zmMonth === now.getMonth());
     document.getElementById('zm-next-btn').disabled = isCurrent;
-    document.getElementById('zm-next-btn').style.opacity = isCurrent ? '0.4' : '1';
   }
   function zmPrevMonth() { _zmMonth--; if (_zmMonth < 0) { _zmMonth = 11; _zmYear--; } zmUpdateLabel(); zmRender(); }
   function zmNextMonth() {
@@ -530,86 +390,9 @@
       ? filtered.length + ' meeting' + (filtered.length > 1 ? 's' : '') + ' in ' + _MONTHS[_zmMonth] + ' ' + _zmYear
       : '';
 
-    if (!filtered.length) {
-      var _where = dst.length ? esc(dsLabel('zm-district')) : 'this zone';
-      document.getElementById('zm-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">🧭</div>' +
-        '<p>No meetings in ' + _where + ' for ' + _MONTHS[_zmMonth] + ' ' + _zmYear + '</p></div>';
-      return;
-    }
-
-    var STATUS_STYLE = {
-      'Planned':'background:#EFF6FF;color:#1D4ED8;', 'Follow-up':'background:#F3E8FF;color:#7C3AED;',
-      'Conducted':'background:#D1FAE5;color:#065F46;', 'Postponed':'background:#FEF3C7;color:#92400E;',
-      'Cancelled':'background:#FEE2E2;color:#991B1B;'
-    };
-    var STATUS_ICON = { 'Planned':'📅','Follow-up':'🔁','Conducted':'✅','Postponed':'🔄','Cancelled':'❌' };
-
-    var html =
-      '<div style="overflow-x:auto;">' +
-      '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
-      '<thead><tr style="background:#F3F4F6;border-bottom:2px solid #E5E7EB;">' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">#</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">Date</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Status</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">District</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Employee</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Stakeholder</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Purpose</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Details</th>' +
-        '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">ID</th>' +
-      '</tr></thead><tbody>';
-
-    filtered.forEach(function(r, i) {
-      var st2   = r.status || 'Planned';
-      var stCss = STATUS_STYLE[st2] || 'background:#F3F4F6;color:#374151;';
-      var stIco = STATUS_ICON[st2]  || '';
-      var dateLabel = (st2 === 'Conducted' && r.conductDate) ? r.conductDate : r.date;
-
-      var details = '';
-      if (st2 === 'Conducted') {
-        if (r.keyPoints) details += '<div style="color:#374151;">' + esc(r.keyPoints) + '</div>';
-        var links = '';
-        if (r.momLink)   links += '<a href="' + esc(r.momLink)   + '" target="_blank" class="rep-link rep-link-mom" style="margin-right:4px;">MoM</a>';
-        if (r.photoLink) links += '<a href="' + esc(r.photoLink) + '" target="_blank" class="rep-link rep-link-photo">Photos</a>';
-        if (links) details += '<div style="margin-top:3px;">' + links + '</div>';
-        if (r.colleagueName) details += '<div style="color:#9CA3AF;font-size:11px;margin-top:2px;">Sathi: ' + esc(r.colleagueName) + (r.colleaguePost ? ' (' + esc(r.colleaguePost) + ')' : '') + '</div>';
-        details += '<div style="margin-top:5px;"><button class="btn-feedback" data-mid="' + esc(r.meetingId) +
-                   '" data-who="' + esc(r.employeeName) + '" data-with="' + esc(r.adhikariName) +
-                   '">✉ Send feedback</button></div>';
-      } else if (r.reason) {
-        details = '<span style="color:#92400E;font-size:11px;">' + esc(r.reason) + '</span>';
-      }
-
-      if (r.docUrl) details += '<div style="margin-top:3px;"><a href="' + esc(r.docUrl) + '" target="_blank" class="rep-link" style="background:#0F766E;color:#fff;">📎 Documents</a></div>';
-      var rowBg = i % 2 === 0 ? '#ffffff' : '#F9FAFB';
-      html +=
-        '<tr style="background:' + rowBg + ';border-bottom:1px solid #F3F4F6;vertical-align:top;">' +
-          '<td style="padding:8px 6px;color:#9CA3AF;">' + (i+1) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;color:#374151;">' + esc(dateLabel) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;">' +
-            '<span style="' + stCss + 'font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">' + stIco + ' ' + st2 + '</span>' +
-          '</td>' +
-          '<td style="padding:8px 6px;color:#374151;font-weight:600;">' + esc(r.district) + '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="font-weight:600;color:#111827;">' + esc(r.employeeName) + '</div>' +
-            '<div style="color:#6B7280;font-size:11px;">' + esc(r.designation) + '</div>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="font-weight:600;color:#111827;">' + esc(r.adhikariName) + '</div>' +
-            '<div style="color:#6B7280;font-size:11px;">' + esc(r.adhikariPost) + '</div>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="color:#374151;">' + esc(r.purpose) + '</div>' +
-            (r.type ? '<div style="color:#6B7280;font-size:11px;">' + esc(r.type) + '</div>' : '') +
-          '</td>' +
-          '<td style="padding:8px 6px;max-width:200px;">' + details + '</td>' +
-          '<td style="padding:8px 6px;color:#9CA3AF;font-size:10px;white-space:nowrap;">' + esc(r.meetingId) + '</td>' +
-        '</tr>';
-    });
-
-    html += '</tbody></table></div>';
-    document.getElementById('zm-content').innerHTML = html;
+    document.getElementById('zm-content').innerHTML = filtered.length
+      ? meetingTable(filtered, { district: true, feedback: true })
+      : emptyBox('cal', 'No meetings in ' + (dst.length ? dsLabel('zm-district') : 'this zone') + ' for ' + _MONTHS[_zmMonth] + ' ' + _zmYear);
     bindFeedbackButtons('zm-content');
   }
 

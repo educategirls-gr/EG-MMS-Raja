@@ -134,23 +134,15 @@
   }
   function ddTop() { document.getElementById('dd-body').scrollTop = 0; }
   function ddCard(m) {
-    var links = [];
-    if (m.momUrl)   links.push('<a href="' + esc(m.momUrl) + '" target="_blank" rel="noopener">MoM</a>');
-    if (m.photoUrl) links.push('<a href="' + esc(m.photoUrl) + '" target="_blank" rel="noopener">Photos</a>');
-    if (m.govtMom)  links.push('<a href="' + esc(String(m.govtMom).split(/\s*,\s*/)[0]) + '" target="_blank" rel="noopener">Govt MoM</a>');
-    var blk = ddUp(m.block);
-    var badge = ddDone(m) ? 'badge-c' : (m.status === 'Cancelled' ? 'badge-x' : 'badge-p');
+    var blk = ddUp(m.block), papers = meetingPapers(m);
     return '<div class="dd-m">' +
-      '<div class="dd-m-top"><span class="dd-m-date">' + esc(m.conductDate || m.date || '-') + '</span>' +
-        '<span class="' + badge + '">' + esc(m.status || '-') + '</span>' +
-        (m.meetingType ? '<span class="badge-type">' + esc(ddType(m.meetingType)) + '</span>' : '') +
-        '<span class="dd-m-id">' + esc(m.meetingId) + '</span></div>' +
-      '<div class="dd-m-who"><strong>' + esc(m.stakeholderName || '-') + '</strong>' +
-        (m.stakeholderPost ? ' &middot; ' + esc(m.stakeholderPost) : '') +
-        (m.department ? ' &middot; <span class="dd-m-dept">' + esc(m.department) + '</span>' : '') + '</div>' +
+      '<div class="dd-m-top"><span class="dd-m-date">' + esc(m.conductDate || m.date || '-') + '</span>' + (statusTag(m.status) || tag('-')) +
+        tag(m.meetingType ? ddType(m.meetingType) : '') + '<span class="dd-m-id">' + esc(m.meetingId) + '</span></div>' +
+      '<div class="dd-m-who">' + esc(m.stakeholderName || '-') + '</div>' +
+      '<div class="dd-m-sub">' + [m.stakeholderPost, m.department].filter(Boolean).map(esc).join(' &middot; ') + '</div>' +
       '<div class="dd-m-sub">' + esc(m.employeeName || '-') + ' &middot; ' + esc(distLabel(m.district)) + (blk ? ', ' + esc(blk) : '') +
         (m.purpose ? ' &middot; ' + esc(m.purpose) : '') + '</div>' +
-      (links.length ? '<div class="dd-m-links">' + links.join('') + '</div>' : '') +
+      (papers ? '<div class="keys">' + papers + '</div>' : '') +
     '</div>';
   }
   function ddRender() {
@@ -166,7 +158,7 @@
     document.getElementById('dd-crumbs').innerHTML = c;
     var body = document.getElementById('dd-body');
     if (!_allMeetings) {
-      body.innerHTML = '<div class="dd-empty">' + (st.failed ? 'Could not load the meetings. Tap Refresh and try again.' : 'Loading the meetings&hellip;') + '</div>';
+      body.innerHTML = st.failed ? failBox('Could not load the meetings. Tap Refresh and try again.') : waitBox('Loading the meetings...');
       return;
     }
     var rows = ddRows(st, _allMeetings).sort(ddByDate);
@@ -180,21 +172,21 @@
     var h = '<div class="dd-sum"><div><span class="dd-n">' + rows.length + '</span> meeting' + (rows.length === 1 ? '' : 's') +
             (mix.length > 1 ? ' <span class="dd-mix">(' + mix.join(', ') + ')</span>' : '') +
             (st.def.note ? '<div class="dd-note">' + esc(st.def.note) + '</div>' : '') + '</div>' +
-            (dist ? '<button type="button" class="dd-report" data-dd-report="' + esc(dist) + '">Open ' + esc(distLabel(dist)) + ' district report &rsaquo;</button>' : '') +
+            (dist ? '<button type="button" class="key sm i-building" data-dd-report="' + esc(dist) + '">Open ' + esc(distLabel(dist)) + ' district report</button>' : '') +
             '</div>';
-    if (!rows.length) { body.innerHTML = h + '<div class="dd-empty">No meeting here yet.</div>'; return; }
+    if (!rows.length) { body.innerHTML = h + emptyBox('cal', 'No meeting here yet.'); return; }
     var nx = ddNext(st, rows);
     if (nx) {
-      h += '<div class="section-label">By ' + DD_DIM[nx.dim].label + ' &middot; tap one to open it</div><div class="dd-groups">' +
+      h += '<div class="section-label">By ' + DD_DIM[nx.dim].label + ' <small>tap one to open it</small></div><div class="dd-groups">' +
         nx.groups.map(function(g) {
           return '<button type="button" class="dd-group" data-dd-dim="' + nx.dim + '" data-dd-val="' + esc(g.name) + '">' +
                  '<div class="dd-gname">' + esc(g.name) + '</div><div class="dd-gnum">' + g.n + '</div>' +
                  (g.done !== g.n ? '<div class="dd-gsub">' + g.done + ' conducted</div>' : '') + '</button>';
         }).join('') + '</div>';
     }
-    h += '<div class="section-label" style="margin-top:16px;">Meetings, latest first</div>' + rows.slice(0, st.shown).map(ddCard).join('');
+    h += '<div class="section-label">Meetings <small>latest first</small></div>' + rows.slice(0, st.shown).map(ddCard).join('');
     if (rows.length > st.shown) {
-      h += '<button type="button" class="dd-more" data-dd-more="1">Show ' + Math.min(DD_PAGE, rows.length - st.shown) +
+      h += '<button type="button" class="key dd-more" data-dd-more="1">Show ' + Math.min(DD_PAGE, rows.length - st.shown) +
            ' more (' + (rows.length - st.shown) + ' left)</button>';
     }
     body.innerHTML = h;

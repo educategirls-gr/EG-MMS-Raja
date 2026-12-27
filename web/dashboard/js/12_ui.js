@@ -1,20 +1,23 @@
   // ── Success Modal ────────────────────────────────────────────
   var _justSaved = null;   // a plan whose time has already passed, to record straight away
   function showSuccessModal(meetingId) {
-    showSuccessPart('plan', 'Meeting Plan Saved!');
-    document.getElementById('success-mtg-id').textContent = 'Meeting ID: ' + meetingId;
-    var cb = document.getElementById('success-conduct-btn');
-    if (cb) cb.style.display = (_justSaved && _justSaved.id === meetingId) ? '' : 'none';
-    document.getElementById('success-overlay').style.display = '';
-    document.getElementById('success-modal').style.display   = '';
+    var ticket = planTicket();   // read off the form, which is emptied right after this
+    ticket.id = meetingId;
+    document.getElementById('success-conduct-btn').style.display = (_justSaved && _justSaved.id === meetingId) ? '' : 'none';
+    showSuccessPart('plan', 'The meeting is planned', 'You will find it in Manage Meetings', ticketHtml(ticket, 'PLANNED'));
   }
-  // The green box serves a plan and a held meeting, each with its own part. They
+  // One box serves a plan and a held meeting, each with its own part. They
   // shared one until 27 Dec 2026: after a meeting was conducted, every plan saved
-  // later was announced as "Conducted", without the plan's buttons.
-  function showSuccessPart(part, title) {
+  // later was announced as "Conducted", without the plan's buttons. The head and
+  // the ticket are written afresh every time.
+  function showSuccessPart(part, title, sub, ticket) {
     document.getElementById('success-title').textContent = title;
+    document.getElementById('success-sub').textContent   = sub;
+    document.getElementById('success-ticket').innerHTML  = ticket;
     document.getElementById('success-plan').style.display    = part === 'plan' ? '' : 'none';
     document.getElementById('success-conduct').style.display = part === 'conduct' ? '' : 'none';
+    document.getElementById('success-overlay').style.display = '';
+    document.getElementById('success-modal').style.display   = '';
   }
   function closeSuccessModal() {
     document.getElementById('success-overlay').style.display = 'none';

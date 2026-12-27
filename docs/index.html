@@ -7,336 +7,352 @@
   <script src="state.js"></script>
   <link rel="icon" type="image/png" href="eg-logo.png">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    /* ══ The look since 2027, shared by every page of the site ══
+       web/shared/look.css, included by the page.html of web/index (sign in),
+       web/dashboard (the officer app) and web/report (Analytics), so a colour,
+       an icon, a button or a box to type in is changed once.
+
+       COLOURS   maroon is the brand; kesar (saffron), gold, mor (peacock), neel
+                 (indigo), gulabi (rose) and jamun are the festival colours around
+                 it; lal and amb are kept for "late" and "wait". leher is the
+                 striped leheriya line under the header and the windows.
+       ICONS     <span class="ic i-plan"></span>, in the colour of the text around
+                 it. The same i-... class on a .key puts the icon in the button.
+       DRAWINGS  <span class="art one"></span>, group or field: the kinds of meeting
+       BUTTONS   .key is a white key that goes down when pressed. Add
+                   solid   maroon with a golden hem, the main button
+                   green, amber, red   the same in another colour
+                   gold, dark          on the dark behind the success box
+                   sm      small, in a row or a list
+                   bare    no frame (Back)
+                 Disabled solid keys are "saving": the leheriya runs along them. */
     :root {
-      --red-dark: #7B1010; --red-mid: #9B1C1C; --red-light: #B91C1C;
-      --white: #FFFFFF; --gray-text: #6B7280; --border: #E5E7EB;
+      --maroon:#7B1010; --maroon2:#5A0B12; --maroon3:#3F0710;
+      --kesar:#E9742A; --gold:#F4B740; --mor:#0B7A70; --neel:#2F4C9B; --gulabi:#D9536F; --jamun:#7A3E9D;
+      --lal:#B3211C; --amb:#C9730C;
+      --ink:#2B1816; --ink2:#75625C; --ink3:#84716A;
+      --line:#EFE4DB; --edge2:#E9DDD3; --bg:#FAF6F2; --field:#FFFDFB; --soft:#F7EFE8;
+      --font:'Segoe UI Variable Text','Segoe UI',Roboto,'Noto Sans','Noto Sans Devanagari','Nirmala UI',Arial,sans-serif;
+      --leher:repeating-linear-gradient(118deg,#E9742A 0 9px,#F4B740 9px 18px,#0B7A70 18px 27px,#F4B740 27px 36px,#D9536F 36px 45px,#7B1010 45px 54px);
+      --dusk:linear-gradient(96deg,#3F0710 0%,#6E0E11 30%,#A83018 58%,#DF6D29 82%,#F2A544 100%);
+      --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237B1010' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+      --i-plan:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5'/%3E%3C/svg%3E");
+      --i-manage:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='17' rx='3'/%3E%3Cpath d='M9 3h6v3H9zM8 12l2 2 4-4M8 17.5h8'/%3E%3C/svg%3E");
+      --i-list:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6'/%3E%3C/svg%3E");
+      --i-chart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V11M10 20V4M16 20v-7M21 20H3'/%3E%3C/svg%3E");
+      --i-map:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7zM9 4v13M15 7v13'/%3E%3C/svg%3E");
+      --i-building:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V6l8-3 8 3v15M2.5 21h19M9 9h0M15 9h0M9 13h0M15 13h0M10 21v-4h4v4'/%3E%3C/svg%3E");
+      --i-home:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5'/%3E%3C/svg%3E");
+      --i-people:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M16 5a3.3 3.3 0 0 1 0 6.2M18 14.5c2.2.8 3.3 2.7 3.5 5.5'/%3E%3C/svg%3E");
+      --i-person:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 21c.6-4.6 3.4-7 7.5-7s6.9 2.4 7.5 7'/%3E%3C/svg%3E");
+      --i-card:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Ccircle cx='8.5' cy='11' r='2'/%3E%3Cpath d='M5.5 16c.5-1.6 1.6-2.3 3-2.3s2.5.7 3 2.3M14 10h4M14 14h4'/%3E%3C/svg%3E");
+      --i-admin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4'/%3E%3C/svg%3E");
+      --i-key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='M11 12l8.5-8.5M16 7l3 3'/%3E%3C/svg%3E");
+      --i-lock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
+      --i-more:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M4 12h16M4 17h10'/%3E%3C/svg%3E");
+      --i-pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21c4.5-4.6 7-8.2 7-11.2a7 7 0 0 0-14 0c0 3 2.5 6.6 7 11.2z'/%3E%3Ccircle cx='12' cy='9.8' r='2.6'/%3E%3C/svg%3E");
+      --i-swap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4'/%3E%3C/svg%3E");
+      --i-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E");
+      --i-aim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='4.5'/%3E%3Cpath d='M12 12h0'/%3E%3C/svg%3E");
+      --i-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18M12 13v3l2 1.5'/%3E%3C/svg%3E");
+      --i-calok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18M9 15.5l2.2 2.2 4-4.2'/%3E%3C/svg%3E");
+      --i-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.3l2.8 2.8L16.2 9.5'/%3E%3C/svg%3E");
+      --i-no:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9 9l6 6M15 9l-6 6'/%3E%3C/svg%3E");
+      --i-warn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3zM12 10v4.5M12 17.2h0'/%3E%3C/svg%3E");
+      --i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+      --i-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+      --i-go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6.5l5.5 5.5-5.5 5.5'/%3E%3C/svg%3E");
+      --i-left:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 6L8.5 12l6 6'/%3E%3C/svg%3E");
+      --i-right:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6l6 6-6 6'/%3E%3C/svg%3E");
+      --i-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V6M6.5 11.5L12 6l5.5 5.5'/%3E%3C/svg%3E");
+      --i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v13M6.5 12.5L12 18l5.5-5.5'/%3E%3C/svg%3E");
+      --i-save:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7.5 11l4.5 4.5L16.5 11M5 20h14'/%3E%3C/svg%3E");
+      --i-send:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14'/%3E%3C/svg%3E");
+      --i-open:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E");
+      --i-again:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5'/%3E%3C/svg%3E");
+      --i-edit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z'/%3E%3C/svg%3E");
+      --i-bin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5'/%3E%3C/svg%3E");
+      --i-out:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4H6v16h8M10 12h10M16.5 8.5L20 12l-3.5 3.5'/%3E%3C/svg%3E");
+      --i-doc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E");
+      --i-clip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 11.5l-7.5 7.5a4.5 4.5 0 0 1-6.4-6.4l8.2-8.2a3 3 0 0 1 4.3 4.3l-8.1 8.1a1.5 1.5 0 0 1-2.2-2.2l7-7'/%3E%3C/svg%3E");
+      --i-cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='14' rx='3'/%3E%3Cpath d='M8 6l1.5-2.5h5L16 6'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+      --i-mic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3'/%3E%3C/svg%3E");
+      --i-mail:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='M4 7.5l8 6 8-6'/%3E%3C/svg%3E");
+      --i-chat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H10l-4.5 4v-4H4zM8 9h8M8 12.5h5'/%3E%3C/svg%3E");
+      --i-bulb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M8.5 15A6.5 6.5 0 1 1 15.5 15c-.8.6-1 1.3-1 2.5h-5c0-1.2-.2-1.9-1-2.5z'/%3E%3C/svg%3E");
+      --i-tap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10.5a1.5 1.5 0 0 1 3 0V12M15 11.5a1.5 1.5 0 0 1 3 0V15c0 3.5-2.2 6-5.5 6-2.6 0-4-1.2-5.3-3.4L5 14.2c-.9-1.5 1.2-2.7 2.2-1.4L9 15'/%3E%3C/svg%3E");
+      --i-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E");
+    }
+    .i-plan{--i:var(--i-plan)} .i-manage{--i:var(--i-manage)} .i-list{--i:var(--i-list)} .i-chart{--i:var(--i-chart)} .i-map{--i:var(--i-map)}
+    .i-building{--i:var(--i-building)} .i-home{--i:var(--i-home)} .i-people{--i:var(--i-people)} .i-person{--i:var(--i-person)} .i-card{--i:var(--i-card)}
+    .i-admin{--i:var(--i-admin)} .i-key{--i:var(--i-key)} .i-lock{--i:var(--i-lock)} .i-more{--i:var(--i-more)} .i-pin{--i:var(--i-pin)}
+    .i-swap{--i:var(--i-swap)} .i-clock{--i:var(--i-clock)} .i-aim{--i:var(--i-aim)} .i-cal{--i:var(--i-cal)} .i-calok{--i:var(--i-calok)}
+    .i-ok{--i:var(--i-ok)} .i-no{--i:var(--i-no)} .i-warn{--i:var(--i-warn)} .i-plus{--i:var(--i-plus)} .i-x{--i:var(--i-x)}
+    .i-go{--i:var(--i-go)} .i-left{--i:var(--i-left)} .i-right{--i:var(--i-right)} .i-up{--i:var(--i-up)} .i-down{--i:var(--i-down)}
+    .i-save{--i:var(--i-save)} .i-send{--i:var(--i-send)} .i-open{--i:var(--i-open)} .i-again{--i:var(--i-again)} .i-edit{--i:var(--i-edit)}
+    .i-bin{--i:var(--i-bin)} .i-out{--i:var(--i-out)} .i-doc{--i:var(--i-doc)} .i-clip{--i:var(--i-clip)} .i-cam{--i:var(--i-cam)}
+    .i-mic{--i:var(--i-mic)} .i-mail{--i:var(--i-mail)} .i-chat{--i:var(--i-chat)} .i-bulb{--i:var(--i-bulb)} .i-search{--i:var(--i-search)}
+    .i-tap{--i:var(--i-tap)}
+
+    .ic { display:inline-block; flex:none; width:20px; height:20px; vertical-align:-4px; background:currentColor;
+          -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
+    /* an icon on a coloured tile: k saffron, m peacock, n indigo, g grey, a amber, r red, j purple */
+    .tile { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:12px; color:#fff; background:var(--maroon); }
+    .tile.k { background:var(--kesar); } .tile.m { background:var(--mor); } .tile.n { background:var(--neel); } .tile.g { background:#6B5A54; }
+    .tile.a { background:var(--amb); } .tile.r { background:var(--lal); } .tile.j { background:var(--jamun); }
+
+    /* ── Buttons ── */
+    .key {
+      --edge:#E2D0C1; --d:4px;
+      position:relative; display:inline-flex; align-items:center; justify-content:center; gap:9px; box-sizing:border-box;
+      padding:13.5px 24px; border:1.5px solid #E6D6CB; border-radius:16px; background:#fff; color:var(--ink);
+      font-family:inherit; font-size:15px; font-weight:700; line-height:1.25; text-align:center; text-decoration:none; cursor:pointer;
+      box-shadow:0 var(--d) 0 var(--edge);
+      transition:transform .08s ease-out, box-shadow .08s ease-out, background-color .15s, border-color .15s, filter .15s;
+    }
+    .key:hover { background-color:#FFF6EC; border-color:#E8B98F; color:var(--maroon); }
+    .key:active:not(:disabled) { transform:translateY(calc(var(--d) - 1px)); box-shadow:0 1px 0 var(--edge); }
+    .key:disabled { opacity:.45; box-shadow:none; cursor:not-allowed; }
+    .key:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid rgba(233,116,42,.55); outline-offset:2px; }
+    .key[class*=" i-"]::before { content:''; flex:none; width:19px; height:19px; background:currentColor;
+      -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
+
+    .key.solid { --edge:#F4B740; --c1:#9C201A; --c2:#7B1010; padding:15px 28px; font-size:15.5px; border:0; overflow:hidden;
+      color:#fff; background:linear-gradient(180deg,var(--c1),var(--c2)); }
+    .key.solid::before { background:#FFD27A !important; }
+    .key.solid:hover { color:#fff; filter:brightness(1.1); }
+    .key.solid::after { content:''; position:absolute; top:0; bottom:0; left:-45%; width:32%; transform:skewX(-20deg); pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent); transition:left .55s ease-out; }
+    .key.solid:hover::after { left:120%; }
+    .key.solid.green { --c1:#0E9184; --c2:#0A6B62; }
+    .key.solid.amber { --c1:#C66A12; --c2:#A04E0A; }
+    .key.solid.red   { --c1:#CF3029; --c2:#AC1F1A; }
+    /* saving: grey, with the leheriya running along the bottom */
+    .key.solid:disabled { opacity:1; background:#8E6A66; box-shadow:0 var(--d) 0 #D9C7BB; filter:none; }
+    .key.solid:disabled::before { display:none; }
+    .key.solid:disabled::after { left:0; top:auto; width:200%; height:5px; transform:none; background:var(--leher); transition:none; animation:keyRun .9s linear infinite; }
+    @keyframes keyRun { to { transform:translateX(-61px); } }
+
+    .key.gold { --edge:#B97A10; border:0; color:#4A0810; background:linear-gradient(180deg,#FFCF6B,#F4B740); }
+    .key.gold::before { background:#7B1010 !important; }
+    .key.gold:hover { color:#4A0810; filter:brightness(1.05); }
+    .key.dark { --edge:#2A0508; background:#5E1A20; border-color:#8A4A4C; color:#fff; }
+    .key.dark:hover { background:#6E222A; border-color:#A5605F; color:#fff; }
+
+    .key.sm { --d:3px; padding:9px 14px; font-size:13px; border-radius:12px; gap:7px; }
+    .key.sm[class*=" i-"]::before { width:16px; height:16px; }
+    .key.bare { --d:0px; padding:4px 8px 4px 0; border:0; background:none; box-shadow:none; font-size:13.5px; color:var(--ink2); }
+    .key.bare:hover { color:var(--maroon); }
+
+    /* ── Boxes to type in and to choose from ── */
+    input[type=text], input[type=date], input[type=time], input[type=url], input[type=email], input[type=password], input[type=tel], select, textarea, .ds-sum {
+      width: 100%; min-height: 46px; padding: 10px 14px; border: 1.5px solid var(--edge2); border-radius: 12px; outline: none;
+      background-color: var(--field); color: var(--ink); font-family: inherit; font-size: 14px; transition: border-color .15s, box-shadow .15s;
+    }
+    select, .ds-sum { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; text-overflow: ellipsis;
+      background-image: var(--chev); background-repeat: no-repeat; background-position: right 13px center; }
+    input:focus, select:focus, textarea:focus { border-color: var(--kesar); box-shadow: 0 0 0 4px rgba(233,116,42,.16); background-color: #fff; }
+    ::placeholder { color: #9B8980; opacity: 1; }
+    textarea { resize: vertical; min-height: 78px; line-height: 1.5; }
+
+    /* The district filter: a button, a panel of chips below it. Where the panel
+       goes is for each page to say. */
+    .ds-chip { padding: 7px 13px; border: 1.5px solid #E6D6CB; border-radius: 20px; background: #fff; color: #5B4742; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .ds-chip.on { border-color: var(--maroon); background: var(--maroon); color: #fff; }
+    .ds-actions { width: 100%; display: flex; gap: 16px; margin-top: 3px; }
+    .ds-act { padding: 3px 0; border: 0; background: none; color: var(--maroon); font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+    /* ── Small tags: pl planned, fu follow-up, po postponed, ok held, no cancelled ── */
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 8px; background: var(--soft); color: #5B4742; font-size: 12px; font-weight: 600; line-height: 1.4; }
+    .tag.pl { background: #E6ECF9; color: #22397A; } .tag.fu { background: #F1E6F7; color: #6A3189; } .tag.po { background: #FBEFD3; color: #7A4B07; }
+    .tag.ok { background: #DDF1EC; color: #085D55; } .tag.no { background: #FBE4E0; color: #99211B; } .tag.hi { background: var(--lal); color: #fff; } .tag.es { background: #FBE6D6; color: #8A3B0B; }
+
+    /* ── In a list's place: it is loading, it is empty, it did not come ── */
+    .empty-state { text-align: center; padding: 44px 20px; font-size: 14px; color: var(--ink2); }
+    .empty-state.bad { color: #A11D18; }
+    .empty-ic { width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--kesar); }
+    .empty-ic .ic { width: 32px; height: 32px; }
+    .empty-title { font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 5px; }
+    .empty-state .key { margin-top: 18px; }
+
+    /* ── The drawing in the header, from web/shared/scene.js ── */
+    .scene { position: absolute; inset: 0; }
+    .scene svg { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; aspect-ratio: 1200 / 220; overflow: visible; display: block; }
+    .scene .on-phone { display: none; }
+    .kite { transform-box: fill-box; transform-origin: 50% 40%; animation: kiteFly 5.5s ease-in-out infinite alternate; }
+    .kite.b { animation-duration: 7s; animation-delay: -2s; } .kite.c { animation-duration: 6.2s; animation-delay: -4s; }
+    @keyframes kiteFly { from { transform: translate(0,3px) rotate(-5deg); } to { transform: translate(7px,-5px) rotate(6deg); } }
+
+    /* ── The three kinds of meeting, drawn ── */
+    .art { display:block; width:64px; height:48px; background:center/contain no-repeat; }
+    .art.one { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Ccircle cx='19' cy='13' r='7' fill='%237B1010'/%3E%3Cpath d='M6.75 38.2c0-11.2 5.25-15.4 12.25-15.4s12.25 4.2 12.25 15.4z' fill='%237B1010'/%3E%3Ccircle cx='45' cy='13' r='7' fill='%23E9742A'/%3E%3Cpath d='M32.75 38.2c0-11.2 5.25-15.4 12.25-15.4s12.25 4.2 12.25 15.4z' fill='%23E9742A'/%3E%3Crect x='6' y='40' width='52' height='4.5' rx='2.2' fill='%23F4B740'/%3E%3C/svg%3E"); }
+    .art.group { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Ccircle cx='14' cy='15' r='6' fill='%23E9742A'/%3E%3Cpath d='M3.5 36.6c0-9.6 4.5-13.2 10.5-13.2s10.5 3.6 10.5 13.2z' fill='%23E9742A'/%3E%3Ccircle cx='50' cy='15' r='6' fill='%23E9742A'/%3E%3Cpath d='M39.5 36.6c0-9.6 4.5-13.2 10.5-13.2s10.5 3.6 10.5 13.2z' fill='%23E9742A'/%3E%3Ccircle cx='32' cy='11' r='7.5' fill='%237B1010'/%3E%3Cpath d='M18.88 38c0-12 5.63-16.5 13.13-16.5s13.13 4.5 13.13 16.5z' fill='%237B1010'/%3E%3Crect x='4' y='40' width='56' height='4.5' rx='2.2' fill='%23F4B740'/%3E%3C/svg%3E"); }
+    .art.field { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Ccircle cx='50' cy='11' r='7' fill='%23F4B740'/%3E%3Cpath d='M8 40V24L25 13l17 11v16z' fill='%237B1010'/%3E%3Cpath d='M4.5 25.5L25 12l20.5 13.5' fill='none' stroke='%23E9742A' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='20' y='28' width='10' height='12' rx='1.5' fill='%23fff'/%3E%3Cpath d='M0 44c14-7 26-5 36-2s20 1 28-2v6H0z' fill='%23E9742A'/%3E%3C/svg%3E"); }
+
+    /* ── Waiting: a camel on its way over the dunes ── */
+    .camel { position:relative; width:150px; height:86px; margin:0 auto 4px; overflow:hidden;
+      background:radial-gradient(circle at 104px 34px,#FFE0A0 0 17px,transparent 17.6px); }
+    .camel::before { content:''; position:absolute; left:40px; top:16px; width:64px; height:56px; transform-origin:50% 100%;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 49'%3E%3Cpath fill='%2333050B' d='M1 12.5C3 9.5 6 7.5 9.5 7L12 4.5 12.8 7.6C15 9.5 15.5 12.5 16 16 17 21 19.5 23.5 23 23 25.5 17 28.5 10.5 33 10.2 37.5 10 40.5 16 43 20.5 47.5 21.5 51.5 24 52.3 29L54.5 37 53 37.3 51 31.5 50.5 38 51.5 48H48.8L47.3 39 45 34C40 35.8 33.5 35.6 29.5 34.2L28.3 40 28.5 48H25.8L25 40 23 33.5C17 31 13.5 26.5 12.2 21 11.4 17.5 10.8 15.5 9 15.2 6 15.2 3 15 1 12.5Z'/%3E%3Cpath d='M27 14.5C30 8.5 36.5 8.5 40.5 15.5L38 19.5H29.5Z' fill='%23E9742A'/%3E%3Cpath d='M29.5 19.5H38' stroke='%23F4B740' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/64.4px auto no-repeat; animation:waitWalk .55s ease-in-out infinite alternate; }
+    .camel::after { content:''; position:absolute; left:0; bottom:0; width:225px; height:26px;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 75 26'%3E%3Cpath d='M-4 30V12C10 4 24 4 38 10S60 18 71 12C85 4 99 4 113 10V30Z' fill='%23E9A15C'/%3E%3C/svg%3E") 0 0/75px 26px repeat-x; animation:waitDune 2.2s linear infinite; }
+    @keyframes waitWalk { from { transform:rotate(-2.4deg); } to { transform:rotate(2deg) translateY(-1.5px); } }
+    @keyframes waitDune { to { transform:translateX(-75px); } }
+
+    /* on a phone */
+    @media (max-width: 900px) {
+      /* 16px, or an iPhone zooms the page in when a box is tapped */
+      input[type=text], input[type=date], input[type=time], input[type=url], input[type=email], input[type=password], input[type=tel], select, textarea, .ds-sum { min-height: 50px; font-size: 16px; }
+      .scene .on-wide { display: none; } .scene .on-phone { display: block; }
     }
 
-    /* ── Base ── */
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #f3f4f6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+    /* ══ The sign-in page ══
+       Colours, icons, keys and boxes to type in come from web/shared/look.css,
+       included just before this file. On a laptop the dusk stands beside the form,
+       on a phone it is above it and takes whatever height the form leaves. */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { display: flex; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: var(--font); }
+
+    .welcome { position: relative; flex: 0 0 46%; overflow: hidden; color: #fff; background: linear-gradient(178deg, #3F0710 0%, #6E0E11 32%, #A83018 60%, #DF6D29 80%, #F2A544 100%); }
+    .welcome::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 9px; background: var(--leher); }
+    .dusk { position: absolute; inset: 0; } .dusk svg { display: block; width: 100%; height: 100%; }
+    .welcome-words { position: relative; padding: 50px 56px 0; }
+    .welcome img { width: 128px; filter: brightness(0) invert(1); }
+    .welcome h1 { margin-top: 20px; font-size: 56px; font-weight: 800; letter-spacing: 5px; line-height: 1; }
+    .full { margin-top: 10px; font-size: 18px; font-weight: 600; line-height: 1.35; }
+    .teams { display: inline-block; margin-top: 14px; padding: 6px 15px; border-radius: 999px; background: var(--gold); color: #4A0810; font-size: 13px; font-weight: 700; }
+    .welcome ul { display: grid; gap: 14px; margin-top: 30px; list-style: none; }
+    .welcome li { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.86); } .welcome li b { display: block; font-size: 14.5px; color: #fff; }
+    .welcome li .ic { box-sizing: content-box; width: 21px; height: 21px; color: #FFD27A; }
+
+    .sheet { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 34px 40px 22px; }
+    .steps { width: 100%; max-width: 410px; margin: auto; }
+    h2 { font-size: 32px; font-weight: 800; letter-spacing: -.6px; line-height: 1.2; }
+    .tagline { margin: 5px 0 22px; font-size: 14.5px; line-height: 1.5; color: var(--ink2); overflow-wrap: anywhere; }
+    label { display: block; margin: 16px 0 7px; font-size: 13.5px; font-weight: 700; } .req { color: var(--lal); }
+    .box { position: relative; } .box .ic { position: absolute; left: 15px; top: 50%; margin-top: -10px; color: #A98F84; pointer-events: none; } .box:focus-within .ic { color: var(--kesar); }
+    .steps input { min-height: 52px; border-radius: 14px; font-size: 15.5px; } .steps .box input { padding-left: 46px; }
+    .steps #otp-input { min-height: 66px; font-size: 30px; font-weight: 800; letter-spacing: 11px; text-indent: 11px; text-align: center; }
+    .steps .key.solid, .steps .key.gold, #lnk-getcode { width: 100%; }
+    .steps .key.solid { margin-top: 22px; padding: 16px 28px; font-size: 16.5px; }
+    #lnk-getcode { margin-top: 20px; padding: 12px 16px; font-size: 13.5px; font-weight: 500; } #lnk-getcode b { color: var(--maroon); white-space: nowrap; } #lnk-getcode::before { color: var(--kesar); }
+    #have-code-row { margin-top: 15px; } #have-code-row .key { padding: 14px 12px; font-size: 14.5px; }
+    #step-otp .bare { margin-bottom: 8px; }
+    .resend { min-height: 24px; margin-top: 12px; font-size: 13.5px; text-align: center; color: var(--ink2); } .resend .ic { width: 16px; height: 16px; vertical-align: -3px; } .resend strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .resend + .key.solid { margin-top: 12px; }
+    .text-key { padding: 2px 6px; border: 0; background: none; color: var(--maroon); font: inherit; font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    #setpw-escape { margin-top: 18px; text-align: center; }
+    .hint { margin-top: 11px; font-size: 13px; line-height: 1.5; color: var(--ink2); }
+    .alert { display: none; } .alert.show { display: block; margin: -6px 0 18px; padding: 12px 15px; border: 1px solid #F3C9C2; border-left: 5px solid var(--lal); border-radius: 14px; background: #FCEAE7; color: #8E1C17; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+    .footer { margin-top: 24px; text-align: center; font-size: 12px; line-height: 1.6; color: var(--ink3); }
+
+    /* a laptop with the browser's own bars: about 640 high */
+    @media (min-width: 901px) and (max-height: 720px) {
+      .welcome-words { padding-top: 30px; } .welcome img { width: 104px; } .welcome h1 { margin-top: 13px; font-size: 45px; } .full { margin-top: 7px; font-size: 16.5px; } .teams { margin-top: 11px; }
+      .welcome ul { gap: 9px; margin-top: 19px; }
     }
+    @media (min-width: 901px) and (max-height: 590px) { .welcome ul { display: none; } }
 
-    .topbar {
-      background: var(--red-dark);
-      color: #fff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 24px;
-      font-size: 13px;
-      font-weight: 600;
-      flex-shrink: 0;
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .welcome { flex: 1 0 158px; container-type: size; }
+      .welcome::after { display: none; }
+      .welcome-words { padding: 20px 22px 0; } .welcome img { width: 84px; } .welcome h1 { margin-top: 9px; font-size: 33px; letter-spacing: 3px; }
+      .full { max-width: 190px; margin-top: 5px; font-size: 13px; line-height: 1.35; } .teams, .welcome ul { display: none; }
+      .sheet { position: relative; flex: none; margin-top: -20px; padding: 28px 22px 12px; border-radius: 24px 24px 0 0; background: #fff; }
+      .sheet::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 26px; border-radius: 24px 24px 0 0; background: linear-gradient(#fff, #fff) 0 7px/100% 100% no-repeat, var(--leher); }
+      .steps { position: relative; max-width: 460px; }
+      h2 { font-size: 25px; } .tagline { margin: 3px 0 14px; font-size: 14px; } label { margin: 12px 0 6px; }
+      .steps input { min-height: 50px; font-size: 16px; }
+      .steps .key.solid { margin-top: 18px; padding: 15px 24px; font-size: 16px; } #lnk-getcode { margin-top: 16px; padding: 10px 13px; font-size: 13px; }
+      .footer { margin-top: 17px; font-size: 11px; line-height: 1.5; }
     }
-
-    .main {
-      display: flex;
-      flex: 1;
-    }
-
-    /* ── Left panel (desktop) ── */
-    .left-panel {
-      flex: 1;
-      background: linear-gradient(145deg, var(--red-dark) 0%, var(--red-mid) 60%, var(--red-light) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 40px;
-      position: relative;
-      overflow: hidden;
-    }
-    .left-panel::before {
-      content: '';
-      position: absolute;
-      width: 420px; height: 420px;
-      border-radius: 50%;
-      border: 60px solid rgba(255,255,255,0.06);
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-    }
-    .left-panel::after {
-      content: '';
-      position: absolute;
-      width: 260px; height: 260px;
-      border-radius: 50%;
-      border: 40px solid rgba(255,255,255,0.08);
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-    }
-    .logo-box {
-      background: #fff;
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 22px;
-      z-index: 1;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
-    }
-    .logo-box img { width: 160px; height: auto; display: block; }
-    .left-panel h1 {
-      color: #fff; font-size: 26px; font-weight: 700;
-      text-align: center; margin-bottom: 6px; z-index: 1;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    }
-    .left-panel .subtitle {
-      color: rgba(255,255,255,0.75); font-size: 13px;
-      text-align: center; margin-bottom: 36px; z-index: 1; line-height: 1.6;
-    }
-    .feature-list { z-index: 1; width: 100%; max-width: 320px; }
-    .feature-item {
-      background: rgba(255,255,255,0.12); border-radius: 10px;
-      padding: 12px 18px; margin-bottom: 10px; color: #fff;
-    }
-    .feature-item .f-title { font-weight: 600; font-size: 14px; }
-    .feature-item .f-sub   { font-size: 12px; opacity: 0.75; margin-top: 2px; }
-    .eg-btn {
-      border: 2px solid rgba(255,255,255,0.5); color: #fff;
-      background: transparent; border-radius: 20px;
-      padding: 7px 22px; font-size: 13px; font-weight: 600;
-      cursor: pointer; margin-bottom: 30px; z-index: 1;
-    }
-
-    /* ── Right panel (desktop) ── */
-    .right-panel {
-      width: 420px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 48px 40px;
-      box-shadow: -4px 0 24px rgba(0,0,0,0.12);
-    }
-    .right-panel h2 { font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 4px; }
-    .tagline { font-size: 13px; color: var(--gray-text); margin-bottom: 28px; }
-
-    /* ── Form ── */
-    .form-label { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; display: block; }
-    .form-label .req { color: #DC2626; }
-    .form-input {
-      width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
-      padding: 13px 14px; font-size: 15px; color: #111827;
-      outline: none; transition: border 0.2s; background: #FAFAFA;
-      -webkit-appearance: none;
-    }
-    .form-input:focus { border-color: var(--red-mid); background: #fff; }
-    .form-input::placeholder { color: #9CA3AF; }
-    .hint { font-size: 12px; color: var(--gray-text); margin-top: 5px; margin-bottom: 20px; }
-
-    .btn-primary {
-      width: 100%; background: var(--red-mid); color: #fff;
-      border: none; border-radius: 8px; padding: 15px;
-      font-size: 16px; font-weight: 700; cursor: pointer;
-      transition: background 0.2s; margin-bottom: 20px;
-      -webkit-appearance: none;
-    }
-    .btn-primary:hover    { background: var(--red-dark); }
-    .btn-primary:disabled { background: #9CA3AF; cursor: not-allowed; }
-
-    .resend-row {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 13px; color: var(--gray-text); margin-bottom: 20px;
-    }
-    .resend-row a { color: var(--red-mid); font-weight: 600; cursor: pointer; text-decoration: none; }
-
-    .alert { padding: 11px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
-    .alert-error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
-    .alert.show  { display: block; }
-
-    .back-link {
-      font-size: 13px; color: var(--gray-text); cursor: pointer;
-      margin-bottom: 18px; display: inline-flex; align-items: center; gap: 4px;
-    }
-    .back-link:hover { color: var(--red-mid); }
-
-    .spinner {
-      display: inline-block; width: 16px; height: 16px;
-      border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff;
-      border-radius: 50%; animation: spin 0.7s linear infinite;
-      vertical-align: middle; margin-right: 6px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .footer {
-      background: var(--red-dark); color: rgba(255,255,255,0.6);
-      text-align: center; font-size: 11.5px; padding: 9px;
-    }
-
-    /* ── Mobile ── */
-    @media (max-width: 768px) {
-      /* Fill the full viewport, no scroll */
-      body {
-        height: 100vh;
-        height: 100dvh;
-        overflow: hidden;
-        background: #fff;
-      }
-
-      .topbar { padding: 9px 16px; font-size: 12px; flex-shrink: 0; }
-
-      .main {
-        flex-direction: column;
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow: hidden;
-      }
-
-      /* Red section: takes ~44% of remaining space */
-      .left-panel {
-        flex: 0 0 44%;
-        padding: 20px 24px 18px;
-        justify-content: center;
-        justify-content: safe center;
-      }
-      .left-panel::before { width: 260px; height: 260px; border-width: 32px; }
-      .left-panel::after  { width: 150px; height: 150px; border-width: 22px; }
-
-      .logo-box { padding: 10px 14px; margin-bottom: 10px; }
-      .logo-box img { width: 100px; }
-
-      .left-panel h1        { font-size: 18px; margin-bottom: 4px; }
-      .left-panel .subtitle { font-size: 12px; margin-bottom: 14px; }
-      .eg-btn               { padding: 7px 20px; font-size: 12px; margin-bottom: 0; }
-      .feature-list         { display: none; }
-
-      /* Form section: takes remaining space, scrollable if needed */
-      .right-panel {
-        flex: 1;
-        width: 100%;
-        padding: 22px 22px 16px;
-        box-shadow: none;
-        justify-content: center;
-        justify-content: safe center;
-        overflow-y: auto;
-      }
-      .right-panel h2 { font-size: 22px; }
-      .tagline        { margin-bottom: 16px; font-size: 13px; }
-      .hint           { margin-bottom: 14px; }
-
-      .form-input  { padding: 13px 14px; font-size: 15px; }
-      .btn-primary { padding: 15px; font-size: 15px; margin-bottom: 14px; }
-
-      #otp-input {
-        font-size: 28px !important;
-        letter-spacing: 10px !important;
-        text-align: center;
-        padding: 14px !important;
-      }
-
-      .footer { font-size: 11px; padding: 8px 16px; flex-shrink: 0; }
-    }
-
-    /* Cheap Android phones are around 360x640, where the hero's fixed 44% is
-       taller than the logo and title need and the bottom of it gets cut. Give
-       the hero only what it uses and hand the rest to the form. */
-    @media (max-width: 768px) and (max-height: 700px) {
-      .left-panel {
-        flex: 0 0 auto;
-        padding: 12px 24px 12px;
-      }
-      .logo-box { padding: 8px 12px; margin-bottom: 8px; }
-      .logo-box img { width: 78px; }
-      .left-panel h1        { font-size: 16px; }
-      .left-panel .subtitle { display: none; }
-      .eg-btn               { display: none; }
+    /* little height left above the form: the name goes beside the logo, clear of the drawing */
+    @container (max-height: 290px) {
+      .dusk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(63,7,16,.75) 0%, rgba(63,7,16,.5) 48%, rgba(63,7,16,0) 66%); }
+      .welcome-words { display: grid; grid-template-columns: auto 142px; justify-content: start; column-gap: 11px; align-items: center; padding: 13px 18px 0; }
+      .welcome img { grid-row: 1 / 3; width: 60px; } .welcome h1 { margin: 0; font-size: 24px; letter-spacing: 2.5px; } .full { max-width: none; margin-top: 2px; font-size: 11px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <span><span class="app-short">GEMS</span> Portal</span>
-    <span>Government Relations, <span class="state-name"></span></span>
+  <!-- Dusk over the city, from web/shared/scene.js: beside the form, above it on a phone -->
+  <div class="welcome">
+    <div class="dusk" id="dusk" aria-hidden="true"></div>
+    <div class="welcome-words">
+      <img src="eg-logo.png" onerror="this.style.display='none'" alt="Educate Girls">
+      <h1><span class="app-short">GEMS</span></h1>
+      <p class="full"><span class="app-name">Government Engagement Management System</span></p>
+      <p class="teams"><span class="state-name"></span> State and District Teams</p>
+      <ul>
+        <li><span class="ic i-lock"></span><div><b>Secure Login</b>Password or email OTP</div></li>
+        <li><span class="ic i-plan"></span><div><b>Meeting Records</b>Plan, track and report</div></li>
+        <li><span class="ic i-people"></span><div><b>Role Based Access</b>Field, District and State</div></li>
+      </ul>
+    </div>
   </div>
 
-  <div class="main">
-
-    <div class="left-panel">
-      <div class="logo-box">
-        <img src="eg-logo.png"
-             onerror="this.style.display='none'" alt="EG Logo">
-      </div>
-      <h1><span class="app-short">GEMS</span></h1>
-      <div class="subtitle"><span class="app-name">Government Engagement Management System</span><br><span class="state-name"></span> State and District Teams</div>
-      <button class="eg-btn">Educate Girls</button>
-      <div class="feature-list">
-        <div class="feature-item"><div class="f-title">Secure Login</div><div class="f-sub">Email OTP verification</div></div>
-        <div class="feature-item"><div class="f-title">Meeting Records</div><div class="f-sub">Plan, track and report</div></div>
-        <div class="feature-item"><div class="f-title">Role Based Access</div><div class="f-sub">Field, District and State</div></div>
-      </div>
-    </div>
-
-    <div class="right-panel">
+  <div class="sheet">
+    <div class="steps">
 
       <div id="step-email">
         <h2>Sign In</h2>
         <p class="tagline">Sign in with your office email and password</p>
-        <div id="alert-email" class="alert alert-error"></div>
-        <label class="form-label">Email Address <span class="req">*</span></label>
-        <input id="email-input" type="email" class="form-input"
-               placeholder="your@educategirls.ngo"
-               onkeydown="if(event.key==='Enter') document.getElementById('pw-input').focus()">
-        <label class="form-label" style="margin-top:12px;">Password <span class="req">*</span></label>
-        <input id="pw-input" type="password" class="form-input"
-               placeholder="Your password" autocomplete="current-password"
-               onkeydown="if(event.key==='Enter') doPasswordLogin()">
-        <button id="btn-pw-login" class="btn-primary" style="margin-top:14px;" onclick="doPasswordLogin()">Login</button>
-        <div style="text-align:center;margin-top:16px;">
-          <a id="lnk-getcode" onclick="sendOTP()" style="color:#8B1212;font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;">
-            First time here, or forgotten your password? Get a code
-          </a>
-        </div>
-        <button id="btn-send-otp" class="btn-primary" style="display:none;" onclick="sendOTP()">Send OTP</button>
-        <div id="have-code-row" style="display:none;text-align:center;margin-top:14px;">
-          <a onclick="iHaveACode()" style="color:#8B1212;font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;">The code did arrive, let me enter it</a>
+        <div id="alert-email" class="alert alert-error" role="alert"></div>
+        <label for="email-input">Email Address <span class="req">*</span></label>
+        <div class="box"><span class="ic i-mail"></span>
+          <input id="email-input" type="email" placeholder="your@educategirls.ngo"
+                 onkeydown="if(event.key==='Enter') document.getElementById('pw-input').focus()"></div>
+        <label for="pw-input">Password <span class="req">*</span></label>
+        <div class="box"><span class="ic i-lock"></span>
+          <input id="pw-input" type="password" placeholder="Your password" autocomplete="current-password"
+                 onkeydown="if(event.key==='Enter') doPasswordLogin()"></div>
+        <button type="button" id="btn-pw-login" class="key solid i-go" onclick="doPasswordLogin()">Login</button>
+        <button type="button" id="lnk-getcode" class="key i-key" onclick="sendOTP()"><span>First time here, or forgotten your password? <b>Get a code</b></span></button>
+        <div id="have-code-row" style="display:none;">
+          <button type="button" class="key gold i-mail" onclick="iHaveACode()">The code did arrive, let me enter it</button>
         </div>
       </div>
 
       <div id="step-otp" style="display:none;">
-        <span class="back-link" onclick="goBack()">&#8592; Back</span>
+        <button type="button" class="key bare i-left" onclick="goBack()">Back</button>
         <h2>Verify OTP</h2>
         <p class="tagline" id="otp-sent-msg">OTP sent to your email</p>
-        <div id="alert-otp" class="alert alert-error"></div>
-        <label class="form-label">Enter 6-digit OTP <span class="req">*</span></label>
-        <input id="otp-input" type="tel" class="form-input" maxlength="6"
-               placeholder="------"
+        <div id="alert-otp" class="alert alert-error" role="alert"></div>
+        <label for="otp-input">Enter 6-digit OTP <span class="req">*</span></label>
+        <input id="otp-input" type="tel" maxlength="6" placeholder="------"
                oninput="onOtpInput(this)"
                onkeydown="if(event.key==='Enter') verifyOTP()"
-               autocomplete="one-time-code"
-               inputmode="numeric"
-               style="font-size:28px;letter-spacing:10px;text-align:center;font-weight:700;">
-        <div class="resend-row">
-          <span id="timer-label">Resend in <strong id="timer">10:00</strong></span>
-          <a id="resend-link" style="display:none;" onclick="resendOTP()">Resend OTP</a>
-        </div>
-        <button id="btn-verify" class="btn-primary" onclick="verifyOTP()">Verify &amp; Login</button>
+               autocomplete="one-time-code" inputmode="numeric">
+        <p class="resend">
+          <span id="timer-label"><span class="ic i-clock"></span> Resend in <strong id="timer">10:00</strong></span>
+          <button type="button" id="resend-link" class="text-key" style="display:none;" onclick="resendOTP()">Resend OTP</button>
+        </p>
+        <button type="button" id="btn-verify" class="key solid i-ok" onclick="verifyOTP()">Verify &amp; Login</button>
       </div>
 
       <div id="step-setpw" style="display:none;">
         <h2>Choose a password</h2>
         <p class="tagline">From now on you can sign in with this instead of waiting for a code.</p>
-        <div id="alert-setpw" class="alert alert-error"></div>
-        <label class="form-label">New password <span class="req">*</span></label>
-        <input id="newpw-input" type="password" class="form-input" placeholder="At least 8 characters" autocomplete="new-password">
-        <label class="form-label" style="margin-top:12px;">Type it again <span class="req">*</span></label>
-        <input id="newpw2-input" type="password" class="form-input" placeholder="Same password again" autocomplete="new-password"
-               onkeydown="if(event.key==='Enter') doSetPassword()">
+        <div id="alert-setpw" class="alert alert-error" role="alert"></div>
+        <label for="newpw-input">New password <span class="req">*</span></label>
+        <div class="box"><span class="ic i-lock"></span>
+          <input id="newpw-input" type="password" placeholder="At least 8 characters" autocomplete="new-password"></div>
+        <label for="newpw2-input">Type it again <span class="req">*</span></label>
+        <div class="box"><span class="ic i-lock"></span>
+          <input id="newpw2-input" type="password" placeholder="Same password again" autocomplete="new-password"
+                 onkeydown="if(event.key==='Enter') doSetPassword()"></div>
         <p class="hint">Eight characters or more. Not your name, and nothing anyone would guess.</p>
-        <button id="btn-setpw" class="btn-primary" onclick="doSetPassword()">Save password and continue</button>
-        <div id="setpw-escape" style="display:none;text-align:center;margin-top:14px;">
-          <a onclick="goToApp()" style="color:#6B7280;font-size:13px;cursor:pointer;text-decoration:underline;">Continue without setting one</a>
+        <button type="button" id="btn-setpw" class="key solid i-ok" onclick="doSetPassword()">Save password and continue</button>
+        <div id="setpw-escape" style="display:none;">
+          <button type="button" class="text-key" onclick="goToApp()">Continue without setting one</button>
         </div>
       </div>
 
     </div>
-  </div>
-
-  <div class="footer">This portal is for authorized Educate Girls team members only. All data is confidential.
-    <br><span style="opacity:.75;font-size:11.5px;">Version 1.25 &middot; 27 Dec 2026</span>
+    <p class="footer">This portal is for authorized Educate Girls team members only. All data is confidential.<br>Version 1.26 &middot; 27 Dec 2026</p>
   </div>
 
 <script>
@@ -649,6 +665,101 @@
     if (on) { b.dataset.was = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spinner"></span>Please wait...'; }
     else    { b.disabled = false; b.innerHTML = b.dataset.was || (id === 'btn-verify' ? 'Verify &amp; Login' : 'Send OTP'); }
   }
+</script>
+<!-- The drawing has a script of its own, so that nothing in it can ever stop a sign in -->
+<script>
+  // ── The drawing in the header ─────────────────────────────────
+  // This state's own: dusk over a fort and the dunes, camels, the palace of winds,
+  // and kites from Christmas to Makar Sankranti, the big one with the new year on
+  // it. A copy of GEMS for another state changes this one file.
+  // sceneSvg() is the long one behind a header (#scene): 1200 x 220 with what
+  // matters at the right, since the words stand at the left. A part with class
+  // on-wide shows on a laptop, one with on-phone on a phone, where only the right
+  // end is in view. duskSvg() is the tall one of the sign-in page (#dusk).
+  var _DARK = '#33050B', _WALL = '#7C2019', _FORT = '#5E1012';
+  function scNum(n) { return String(+n.toFixed(1)); }
+  // a lit window with a pointed arch: foot x,y, half width w, height h
+  function scWindow(x, y, w, h, glow) {
+    return '<path d="M' + scNum(x - w) + ' ' + scNum(y) + 'V' + scNum(y - h * .55) + 'Q' + scNum(x - w) + ' ' + scNum(y - h * .92) + ' ' + scNum(x) + ' ' + scNum(y - h) +
+      'Q' + scNum(x + w) + ' ' + scNum(y - h * .92) + ' ' + scNum(x + w) + ' ' + scNum(y - h * .55) + 'V' + scNum(y) + 'Z" fill="#FFD88F" opacity="' + glow + '"/>';
+  }
+  function scDome(x, y, r, colour) {
+    return '<path d="M' + scNum(x - r) + ' ' + scNum(y) + 'C' + scNum(x - r * 1.15) + ' ' + scNum(y - r * .8) + ' ' + scNum(x - r * .5) + ' ' + scNum(y - r * 1.25) + ' ' + scNum(x) + ' ' + scNum(y - r * 1.75) +
+      'C' + scNum(x + r * .5) + ' ' + scNum(y - r * 1.25) + ' ' + scNum(x + r * 1.15) + ' ' + scNum(y - r * .8) + ' ' + scNum(x + r) + ' ' + scNum(y) + 'Z" fill="' + colour + '"/>' +
+      '<path d="M' + scNum(x) + ' ' + scNum(y - r * 1.7) + 'v-' + scNum(r * .8) + '" stroke="' + colour + '" stroke-width="1.4"/>';
+  }
+  // The palace of winds, storey by storey: 13, 13, 11, 7 and 3 windows wide.
+  function scPalace(x, base, width) {
+    var storeys = [13, 13, 11, 7, 3], c = width / 13, h = c * 1.62, y = base, s = '';
+    storeys.forEach(function(n, t) {
+      var w = n * c, left = x + (width - w) / 2, top = y - h, above = storeys[t + 1] || 0, i;
+      if (above < n) for (i = 0; i < n; i++) {
+        if (Math.min(i, n - 1 - i) < (n - above) / 2) s += scDome(left + c * (i + .5), top + 1, c * .4, _WALL);
+      }
+      s += '<rect x="' + scNum(left) + '" y="' + scNum(top) + '" width="' + scNum(w) + '" height="' + scNum(h + .5) + '" fill="url(#scWall)"/>';
+      for (i = 0; i < n; i++) s += scWindow(left + c * (i + .5), y - h * .17, c * .27, h * .6, (i * 7 + t * 5) % 4 ? .95 : .3);
+      s += '<rect x="' + scNum(left - 2) + '" y="' + scNum(top - 1) + '" width="' + scNum(w + 4) + '" height="2.2" fill="#E99A5C" opacity=".75"/>';
+      y = top;
+    });
+    return s;
+  }
+  // The fort on its hill, far off.
+  function scFort() {
+    var s = '<g opacity=".62"><path d="M430 220C490 176 540 160 590 156L790 150C850 158 900 190 950 220Z" fill="' + _FORT + '"/>' +
+      '<path d="M584 158V124h18v-6h8v6h8v-6h8v6h30v-14h14v-7h8v7h14v14h26v-6h8v6h8v-6h8v6h24v-9h16v9h20v34z" fill="' + _FORT + '"/>';
+    [[610,118,7],[670,103,9],[742,118,7],[786,115,7]].forEach(function(d) { s += scDome(d[0], d[1], d[2], _FORT); });
+    [600,626,655,690,715,745,775].forEach(function(x) { s += scWindow(x, 146, 2.6, 10, .55); });
+    return s + '</g>';
+  }
+  function scCamel(x, y, k) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><path fill="' + _DARK + '" d="M1 12.5C3 9.5 6 7.5 9.5 7L12 4.5 12.8 7.6C15 9.5 15.5 12.5 16 16 17 21 19.5 23.5 23 23 25.5 17 28.5 10.5 33 10.2 37.5 10 40.5 16 43 20.5 47.5 21.5 51.5 24 52.3 29L54.5 37 53 37.3 51 31.5 50.5 38 51.5 48H48.8L47.3 39 45 34C40 35.8 33.5 35.6 29.5 34.2L28.3 40 28.5 48H25.8L25 40 23 33.5C17 31 13.5 26.5 12.2 21 11.4 17.5 10.8 15.5 9 15.2 6 15.2 3 15 1 12.5Z"/>' +
+      '<path d="M27 14.5C30 8.5 36.5 8.5 40.5 15.5L38 19.5H29.5Z" fill="#E9742A"/><path d="M29.5 19.5H38" stroke="#F4B740" stroke-width="1.6"/></g>';
+  }
+  function scKite(x, y, k, light, dark, turn, sway, year) {
+    return '<g transform="translate(' + x + ' ' + y + ') rotate(' + turn + ') scale(' + k + ')"><g class="kite ' + sway + '">' +
+      '<path d="M0 34C5 44-6 52 0 62S5 78-2 86" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>' +
+      '<path d="M0-20 17 0 0 24-17 0Z" fill="' + light + '"/><path d="M0-20 17 0 0 0Z M0 24-17 0 0 0Z" fill="' + dark + '"/><path d="M-5 24H5L0 33Z" fill="' + light + '"/>' +
+      (year ? '<text x="0" y="5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFE9B8" transform="rotate(' + -turn / 2 + ')">' + year + '</text>' : '') + '</g></g>';
+  }
+  // What the calendar says: the year on the big kite, and whether kites fly.
+  function scSeason() {
+    var now = new Date(), m = now.getMonth(), d = now.getDate();
+    return { year: now.getFullYear() + (m === 11 ? 1 : 0), kites: (m === 11 && d >= 25) || (m === 0 && d <= 15) };
+  }
+  var _SC_DEFS = '<defs><linearGradient id="scWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A33A25"/><stop offset="1" stop-color="' + _WALL + '"/></linearGradient>' +
+    '<radialGradient id="scSun"><stop offset="0" stop-color="#FFE3A3" stop-opacity=".75"/><stop offset="1" stop-color="#FFC562" stop-opacity="0"/></radialGradient></defs>';
+  function scSun(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r * 3 + '" fill="url(#scSun)"/><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#FFE2A0"/>'; }
+
+  function sceneSvg() {
+    var t = scSeason();
+    // The sand runs far past both ends: a wide screen or a short header shows more than 1200.
+    return '<svg viewBox="0 0 1200 220">' + _SC_DEFS +
+      '<g class="on-wide">' + scSun(925, 132, 46) + '</g><g class="on-phone">' + scSun(1086, 112, 66) + '</g>' +
+      '<path d="M-3000 220V190H0C160 160 300 172 470 186S820 150 1000 170 1150 160 1200 152H3000V220Z" fill="#8E2316" opacity=".5"/>' + scFort() +
+      (t.kites ? '<g class="on-wide">' + scKite(1140, 46, 1.35, '#0B7A70', '#0A655D', 10, 'b', t.year) + scKite(838, 62, .6, '#D9536F', '#F08BA0', -16, 'c') + scKite(985, 48, .46, '#F4B740', '#FFE09A', 8, '') + '</g>' +
+               '<g class="on-phone">' + scKite(1158, 44, 1.45, '#0B7A70', '#0A655D', 8, 'b', t.year) + scKite(1040, 50, .52, '#D9536F', '#F08BA0', -14, 'c') + '</g>' : '') +
+      scPalace(1002, 206, 176) +
+      '<path d="M-3000 220V206H0C140 186 260 200 420 206 600 212 690 182 830 186 960 190 1080 206 1200 198H3000V220Z" fill="' + _DARK + '"/>' +
+      '<g class="on-wide">' + scCamel(748, 146, .92) + scCamel(812, 147.5, .8) + scCamel(866, 151, .68) + '</g></svg>';
+  }
+
+  // 700 x 900, held at its foot: a low window above the form on a phone shows the
+  // palace and the sand, a tall one more and more of the sky.
+  function duskSvg() {
+    var t = scSeason();
+    return '<svg viewBox="0 0 700 900" preserveAspectRatio="xMidYMax slice">' + _SC_DEFS + scSun(478, 596, 112) +
+      '<g transform="translate(-400 566)">' + scFort() + '</g>' +
+      '<path d="M-900 900V776H0C120 742 260 752 380 772S600 760 700 742H1600V900Z" fill="#8E2316" opacity=".55"/>' +
+      (t.kites ? scKite(586, 392, 2.3, '#0B7A70', '#0A655D', 10, 'b', t.year) + scKite(400, 470, .95, '#D9536F', '#F08BA0', -16, 'c') + scKite(640, 210, .8, '#F4B740', '#FFE09A', 8, '') : '') +
+      scPalace(352, 818, 306) +
+      '<path d="M-900 900V806H0C90 782 180 792 300 812S560 826 700 798H1600V900Z" fill="' + _DARK + '"/>' +
+      scCamel(48, 706, 1.95) + scCamel(168, 716, 1.6) + scCamel(262, 733, 1.3) + '</svg>';
+  }
+
+  [['scene', sceneSvg], ['dusk', duskSvg]].forEach(function(p) {
+    var box = document.getElementById(p[0]);
+    if (box) box.innerHTML = p[1]();
+  });
 </script>
 </body>
 </html>

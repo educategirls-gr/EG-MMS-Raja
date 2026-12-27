@@ -20,8 +20,7 @@
       _mymAll = _myStored;
       mymRender();
     } else {
-      document.getElementById('reports-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">⏳</div><p>Loading...</p></div>';
+      document.getElementById('reports-content').innerHTML = waitBox();
       document.getElementById('rep-count').textContent = '';
     }
     gasFetch('getAllMyMeetings', { email: SESSION.email }, function(list) {
@@ -29,39 +28,33 @@
       _mymAll = _mymCache.data;
       storeList('mym', _mymAll);
       mymRender();
+      paintHello();
     }, function() {
       if (_myStored && _myStored.length) return;   // already showing something usable
-      document.getElementById('reports-content').innerHTML =
-        '<div class="empty-state"><p style="color:#DC2626;">Failed to load. Please try again.</p></div>';
+      document.getElementById('reports-content').innerHTML = failBox('Failed to load. Please try again.');
     });
   }
 
-  // ── Govt MoM (official, PDF) - conductor uploads to their own conducted meeting ──
+  // What was tagged on a held meeting: how urgent, what holds it up, the next step.
   function tagBadge(r) {
     if (!r.priority && !r.flag) return '';
-    function chip(txt, color, bg){ return '<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;color:'+color+';background:'+bg+';margin-right:5px;">'+esc(txt)+'</span>'; }
-    var h = '<div style="margin:2px 0 4px;">';
-    if (r.priority === 'High')   h += chip('High', '#B91C1C', '#FEE2E2');
-    else if (r.priority === 'Medium') h += chip('Medium', '#92400E', '#FEF3C7');
-    else if (r.priority) h += chip(r.priority, '#166534', '#D1FAE5');
-    if (r.flag === 'Blocked') h += chip('Blocked', '#B91C1C', '#FEE2E2');
-    else if (r.flag === 'Follow-up needed') h += chip('Follow-up needed', '#92400E', '#FEF3C7');
-    else if (r.flag) h += chip(r.flag, '#166534', '#D1FAE5');
-    if (r.escalate === 'Yes') h += chip('Escalated' + (r.category && r.category !== 'None' ? ': ' + r.category : ''), '#7C2D12', '#FFEDD5');
-    h += '</div>';
-    if (r.nextAction) h += '<div style="font-size:11px;color:#4338CA;margin-bottom:3px;"><b>Next:</b> ' + esc(r.nextAction) + '</div>';
-    return h;
+    var how = { 'High':'hi', 'Medium':'po', 'Blocked':'no', 'Follow-up needed':'po' };
+    return '<div class="tags">' + tag(r.priority, how[r.priority] || 'ok') + tag(r.flag, how[r.flag] || 'ok') +
+      (r.escalate === 'Yes' ? tag('Escalated' + (r.category && r.category !== 'None' ? ': ' + r.category : ''), 'es') : '') + '</div>' +
+      (r.nextAction ? '<div class="next"><span class="ic i-go"></span><div><b>Next:</b> ' + esc(r.nextAction) + '</div></div>' : '');
   }
+  // A meeting's files as small keys. MoM and photos belong to a held meeting.
+  function fileLinks(r, held) {
+    function link(url, icon, text) { return url ? '<a class="key sm i-' + icon + '" href="' + esc(url) + '" target="_blank">' + text + '</a>' : ''; }
+    return (held ? link(r.momLink, 'doc', 'MoM') + link(r.photoLink, 'cam', 'Photos') : '') + link(r.docUrl, 'clip', 'Documents');
+  }
+
+  // ── Govt MoM (official, PDF) - conductor uploads to their own conducted meeting ──
   function govtMomHtml(r) {
     var gm = (r.govtMom || '').split(/\s*,\s*/).filter(function(u){ return u; });
-    var links = gm.map(function(u, gi){
-      return '<a href="' + esc(u) + '" target="_blank" class="rep-link" style="background:#4338CA;color:#fff;margin-right:4px;">📄 Govt MoM' + (gm.length > 1 ? (' ' + (gi + 1)) : '') + '</a>';
-    }).join('');
-    var badge = gm.length ? '' :
-      '<span style="font-size:10px;color:#92400E;background:#FEF3C7;padding:2px 7px;border-radius:20px;font-weight:700;margin-right:4px;">Govt MoM pending</span>';
-    return '<div style="margin-top:5px;">' + badge + links +
-      '<button onclick="govtMomPick(\'' + esc(r.meetingId) + '\')" style="font-size:11px;font-weight:700;color:#4338CA;background:#EEF2FF;border:1px solid #C7D2FE;border-radius:7px;padding:3px 9px;cursor:pointer;">⬆ Upload Govt MoM (PDF)</button>' +
-      '</div>';
+    return (gm.length ? '' : tag('Govt MoM pending', 'po')) +
+      gm.map(function(u, gi){ return '<a class="key sm i-doc" href="' + esc(u) + '" target="_blank">Govt MoM' + (gm.length > 1 ? ' ' + (gi + 1) : '') + '</a>'; }).join('') +
+      '<button type="button" class="key sm i-send" onclick="govtMomPick(\'' + esc(r.meetingId) + '\')">Upload Govt MoM (PDF)</button>';
   }
   var _govtMomMeetingId = '';
   function govtMomPick(meetingId) {
@@ -97,7 +90,7 @@
         if (++done === files.length) {
           gasPost('uploadGovtMom', payload, function(res) {
             if (res && res.success) {
-              showToast('✅ Govt MoM upload ho gaya (' + res.added + ' file)');
+              showToast('Govt MoM upload ho gaya (' + res.added + ' file)');
               loadReports(true);   // refresh My Meetings
             } else {
               err((res && res.message) || 'Upload failed');
@@ -114,7 +107,6 @@
     document.getElementById('mym-month-label').textContent = _MONTHS[_mymMonth] + ' ' + _mymYear;
     var isCurrentMonth = (_mymYear === now.getFullYear() && _mymMonth === now.getMonth());
     document.getElementById('mym-next-btn').disabled = isCurrentMonth;
-    document.getElementById('mym-next-btn').style.opacity = isCurrentMonth ? '0.4' : '1';
   }
 
   function mymPrevMonth() {
@@ -164,82 +156,21 @@
       ? filtered.length + ' meeting' + (filtered.length > 1 ? 's' : '') + ' in ' + _MONTHS[_mymMonth] + ' ' + _mymYear
       : '';
 
-    if (!filtered.length) {
-      document.getElementById('reports-content').innerHTML =
-        '<div class="empty-state"><div class="empty-icon">📋</div>' +
-        '<p>No meetings in ' + _MONTHS[_mymMonth] + ' ' + _mymYear + '</p></div>';
-      return;
-    }
-
-    var STATUS_STYLE = {
-      'Conducted': 'background:#D1FAE5;color:#065F46;',
-      'Postponed': 'background:#FEF3C7;color:#92400E;',
-      'Cancelled': 'background:#FEE2E2;color:#991B1B;'
-    };
-    var STATUS_ICON = { 'Conducted': '✅', 'Postponed': '🔄', 'Cancelled': '❌' };
-
-    var html =
-      '<div style="overflow-x:auto;">' +
-      '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
-      '<thead>' +
-        '<tr style="background:#F3F4F6;border-bottom:2px solid #E5E7EB;">' +
-          '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">#</th>' +
-          '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">Date</th>' +
-          '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Status</th>' +
-          '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Stakeholder</th>' +
-          '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Purpose</th>' +
-          '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;">Details / Notes</th>' +
-          '<th style="padding:8px 6px;text-align:left;color:#6B7280;font-weight:600;white-space:nowrap;">Meeting ID</th>' +
-        '</tr>' +
-      '</thead>' +
-      '<tbody>';
-
-    filtered.forEach(function(r, i) {
-      var st    = r.status || 'Conducted';
-      var stCss = STATUS_STYLE[st] || 'background:#F3F4F6;color:#374151;';
-      var stIco = STATUS_ICON[st]  || '';
-      var dateLabel = st === 'Conducted' ? (r.conductDate || r.date) : r.date;
-
-      var details = '';
-      if (st === 'Conducted') {
-        details += tagBadge(r);
-        if (r.keyPoints) details += '<div style="color:#374151;">' + esc(r.keyPoints) + '</div>';
-        var links = '';
-        if (r.momLink)   links += '<a href="' + esc(r.momLink)   + '" target="_blank" class="rep-link rep-link-mom" style="margin-right:4px;">MoM</a>';
-        if (r.photoLink) links += '<a href="' + esc(r.photoLink) + '" target="_blank" class="rep-link rep-link-photo">Photos</a>';
-        if (links) details += '<div style="margin-top:3px;">' + links + '</div>';
-        details += govtMomHtml(r);
-        if (r.colleagueName) details += '<div style="color:#9CA3AF;font-size:11px;margin-top:2px;">With: ' + esc(r.colleagueName) + (r.colleaguePost ? ' (' + esc(r.colleaguePost) + ')' : '') + '</div>';
-      } else if (st === 'Postponed') {
-        if (r.reason) details = '<span style="color:#92400E;">' + esc(r.reason) + '</span>';
-      } else if (st === 'Cancelled') {
-        if (r.reason) details = '<span style="color:#991B1B;">Reason: ' + esc(r.reason) + '</span>';
-      }
-
-      if (r.docUrl) details += '<div style="margin-top:3px;"><a href="' + esc(r.docUrl) + '" target="_blank" class="rep-link" style="background:#0F766E;color:#fff;">📎 Documents</a></div>';
-      var rowBg = i % 2 === 0 ? '#ffffff' : '#F9FAFB';
-      html +=
-        '<tr style="background:' + rowBg + ';border-bottom:1px solid #F3F4F6;vertical-align:top;">' +
-          '<td style="padding:8px 6px;color:#9CA3AF;">' + (i + 1) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;color:#374151;">' + esc(dateLabel) + '</td>' +
-          '<td style="padding:8px 6px;white-space:nowrap;">' +
-            '<span style="' + stCss + 'font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;">' + stIco + ' ' + st + '</span>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="font-weight:600;color:#111827;">' + esc(r.adhikariName) + '</div>' +
-            '<div style="color:#6B7280;font-size:11px;">' + esc(r.adhikariPost) + '</div>' +
-          '</td>' +
-          '<td style="padding:8px 6px;">' +
-            '<div style="color:#374151;">' + esc(r.purpose) + '</div>' +
-            (r.type ? '<div style="color:#6B7280;font-size:11px;">' + esc(r.type) + '</div>' : '') +
-          '</td>' +
-          '<td style="padding:8px 6px;max-width:200px;">' + details + '</td>' +
-          '<td style="padding:8px 6px;color:#9CA3AF;font-size:10px;white-space:nowrap;">' + esc(r.meetingId) + '</td>' +
-        '</tr>';
-    });
-
-    html += '</tbody></table></div>';
-    document.getElementById('reports-content').innerHTML = html;
+    // The month as a line down the page, newest first.
+    document.getElementById('reports-content').innerHTML = !filtered.length
+      ? emptyBox('cal', 'No meetings in ' + _MONTHS[_mymMonth] + ' ' + _mymYear)
+      : filtered.map(function(r) {
+          var st = r.status || 'Conducted', held = st === 'Conducted';
+          var links = fileLinks(r, held) + (held ? govtMomHtml(r) : '');
+          var said = held ? r.keyPoints : (r.reason ? (st === 'Cancelled' ? 'Reason: ' : '') + r.reason : '');
+          return '<div class="mline-item">' + dateTile(held ? (r.conductDate || r.date) : r.date, held ? 'done' : (st === 'Postponed' ? 'wait' : 'off')) +
+            '<div class="mline-box"><div class="mline-top"><div><div class="who">' + esc(r.adhikariName) + '</div><div class="post">' + esc(r.adhikariPost) + '</div></div>' + statusTag(st) + '</div>' +
+              '<div class="tags">' + tag(r.district) + tag(r.purpose) + tag(r.type) + '</div>' + (held ? tagBadge(r) : '') +
+              (said ? '<div class="kp' + (held ? '' : ' why') + '">' + esc(said) + '</div>' : '') +
+              (links ? '<div class="links">' + links + '</div>' : '') +
+              '<div class="foot">' + (held && r.colleagueName ? '<div>With: ' + esc(r.colleagueName) + (r.colleaguePost ? ' (' + esc(r.colleaguePost) + ')' : '') + '</div>' : '') +
+                '<div>Meeting ID: ' + esc(r.meetingId) + '</div></div></div></div>';
+        }).join('');
   }
 
   function mymCSV() {

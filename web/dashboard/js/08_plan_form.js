@@ -56,6 +56,7 @@
     // put back: setting a select before its options exist does nothing.
     bindPlanDraft();
     restorePlanDraft();
+    paintPlanTicket();
   }
   function onPostChange() {
     var val = document.getElementById('adhikariPost').value;
@@ -92,7 +93,7 @@
         }
         gasFetch(colAction, colParams, renderColleagues, function() {
           document.getElementById('colleague-list').innerHTML =
-            '<div style="padding:12px;color:#DC2626;font-size:13px;">Failed to load. Please try again.</div>';
+            '<div class="colleague-none red-ink">Failed to load. Please try again.</div>';
         });
       } else {
         renderColleagueItems(_allColleagues);
@@ -116,7 +117,7 @@
   function renderColleagueItems(list) {
     var el = document.getElementById('colleague-list');
     if (!list || list.length === 0) {
-      el.innerHTML = '<div style="padding:12px 14px;color:#9CA3AF;font-size:13px;">No colleagues found.</div>';
+      el.innerHTML = '<div class="colleague-none">No colleagues found.</div>';
       return;
     }
     el.innerHTML = '';
@@ -130,17 +131,14 @@
       }
       var picked = isColleaguePicked(c.name);
       var div = document.createElement('div');
-      div.className = 'colleague-item';
-      if (picked) div.style.background = '#F0FDF4';
+      div.className = 'colleague-item' + (picked ? ' on' : '');
       div.innerHTML =
-        '<div style="min-width:22px;font-size:11px;color:#9CA3AF;font-weight:700;text-align:right;padding-right:4px;flex-shrink:0;">' + (i + 1) + '</div>' +
-        '<div class="ci-avatar">' + ini + '</div>' +
-        '<div style="flex:1;">' +
-          '<div class="ci-name">' + esc(c.name) + '</div>' +
+        '<div class="ci-num">' + (i + 1) + '</div>' +
+        '<div class="ci-avatar">' + esc(ini) + '</div>' +
+        '<div><div class="ci-name">' + esc(c.name) + '</div>' +
           '<div class="ci-post">' + esc(c.designation) + '</div>' +
-          (loc ? '<div style="font-size:10px;color:#9CA3AF;margin-top:2px;">📍 ' + esc(loc) + '</div>' : '') +
-        '</div>' +
-        (picked ? '<div style="color:#16A34A;font-weight:800;font-size:18px;flex-shrink:0;">✓</div>' : '');
+          (loc ? '<div class="ci-post"><span class="ic i-pin"></span> ' + esc(loc) + '</div>' : '') + '</div>' +
+        (picked ? '<span class="ic i-ok"></span>' : '');
       div.addEventListener('click', function() { selectColleague(c.name, c.designation); });
       el.appendChild(div);
     });
@@ -189,16 +187,15 @@
   // The AM/PM box is the usual one people miss, because the hour and minute
   // beside it look complete.
   function markFields(ids) {
-    ['meetingDate','mt-h','mt-m','mt-ap','stakeholderType','adhikariPost','adhikariName','meetingPurpose','meetingAgenda']
+    ['meetingDate','mt-h','mt-m','mt-ap','stakeholderType','adhikariPost','adhikariName','meetingPurpose','meetingAgenda','c-outcome-other']
       .forEach(function(id) {
         var el = document.getElementById(id);
         if (!el) return;
         var bad = ids.indexOf(id) >= 0;
-        el.style.borderColor = bad ? '#DC2626' : '';
-        el.style.background  = bad ? '#FEF2F2' : '';
+        el.classList.toggle('miss', bad);
         if (bad && !el.dataset.clearBound) {
           el.dataset.clearBound = '1';
-          var clear = function(){ el.style.borderColor = ''; el.style.background = ''; };
+          var clear = function(){ el.classList.remove('miss'); };
           el.addEventListener('change', clear);
           el.addEventListener('input', clear);
         }
@@ -298,10 +295,9 @@
   function onDocsSelect(input) {
     var list = document.getElementById('docs-list');
     if (!input.files || !input.files.length) { list.innerHTML = ''; return; }
-    var names = Array.prototype.slice.call(input.files).map(function(f) {
-      return '📎 ' + esc(f.name) + ' <span style="color:#9CA3AF;">(' + (f.size/1024/1024).toFixed(1) + ' MB)</span>';
-    });
-    list.innerHTML = names.join('<br>');
+    list.innerHTML = Array.prototype.slice.call(input.files).map(function(f) {
+      return '<div><span class="ic i-clip"></span>' + esc(f.name) + ' <span class="opt">(' + (f.size/1024/1024).toFixed(1) + ' MB)</span></div>';
+    }).join('');
   }
 
   // Does this read like a record of a real meeting, or like someone filling the
@@ -382,8 +378,7 @@
              '" data-v="' + esc(v) + '">' + esc(v) + '</button>';
     }).join('');
     box.innerHTML =
-      '<button type="button" class="ds-sum">' + esc(dsLabel(id)) +
-        '<span class="ds-caret">' + (open ? '&#9650;' : '&#9660;') + '</span></button>' +
+      '<button type="button" class="ds-sum" aria-expanded="' + open + '">' + esc(dsLabel(id)) + '</button>' +
       (open ? '<div class="ds-panel">' + chips +
         '<div class="ds-actions">' +
           '<button type="button" class="ds-act" data-act="clear">Clear</button>' +
@@ -420,9 +415,10 @@
     var ta = document.getElementById(id), note = document.getElementById('cc-' + id);
     if (!ta || !note) return;
     var n = ta.value.trim().length, min = CHAR_MIN[id];
-    if (n === 0)      { note.textContent = 'At least ' + min + ' characters'; note.style.color = '#9CA3AF'; }
-    else if (n < min) { note.textContent = (min - n) + ' more character' + (min - n === 1 ? '' : 's') + ' needed'; note.style.color = '#B45309'; }
-    else              { note.textContent = n + ' characters, that is enough'; note.style.color = '#166534'; }
+    note.className = 'char-note' + (n === 0 ? '' : n < min ? ' short' : ' good');
+    note.textContent = n === 0 ? 'At least ' + min + ' characters'
+      : n < min ? (min - n) + ' more character' + (min - n === 1 ? '' : 's') + ' needed'
+      : n + ' characters, that is enough';
   }
   function paintAllCharNotes() { for (var id in CHAR_MIN) paintCharNote(id); }
   function bindCharNotes() {

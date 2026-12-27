@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-state-title="{APP} | {STATE}">GEMS – Government Engagement Management System</title>
+  <script src="state.js"></script>
+  <link rel="icon" type="image/png" href="eg-logo.png">
+  <style>
+<!-- @include ../shared/look.css -->
+<!-- @include style.css -->
+  </style>
+</head>
+<body>
+
+  <!-- Dusk over the city, from web/shared/scene.js: beside the form, above it on a phone -->
+  <div class="welcome">
+    <div class="dusk" id="dusk" aria-hidden="true"></div>
+    <div class="welcome-words">
+      <img src="eg-logo.png" onerror="this.style.display='none'" alt="Educate Girls">
+      <h1><span class="app-short">GEMS</span></h1>
+      <p class="full"><span class="app-name">Government Engagement Management System</span></p>
+      <p class="teams"><span class="state-name"></span> State and District Teams</p>
+      <ul>
+        <li><span class="ic i-lock"></span><div><b>Secure Login</b>Password or email OTP</div></li>
+        <li><span class="ic i-plan"></span><div><b>Meeting Records</b>Plan, track and report</div></li>
+        <li><span class="ic i-people"></span><div><b>Role Based Access</b>Field, District and State</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="steps">
+
+      <div id="step-email">
+        <h2>Sign In</h2>
+        <p class="tagline">Sign in with your office email and password</p>
+        <div id="alert-email" class="alert alert-error" role="alert"></div>
+        <label for="email-input">Email Address <span class="req">*</span></label>
+        <div class="box"><span class="ic i-mail"></span>
+          <input id="email-input" type="email" placeholder="your@educategirls.ngo"
+                 onkeydown="if(event.key==='Enter') document.getElementById('pw-input').focus()"></div>
+        <label for="pw-input">Password <span class="req">*</span></label>
+        <div class="box"><span class="ic i-lock"></span>
+          <input id="pw-input" type="password" placeholder="Your password" autocomplete="current-password"
+                 onkeydown="if(event.key==='Enter') doPasswordLogin()"></div>
+        <button type="button" id="btn-pw-login" class="key solid i-go" onclick="doPasswordLogin()">Login</button>
+        <button type="button" id="lnk-getcode" class="key i-key" onclick="sendOTP()"><span>First time here, or forgotten your password? <b>Get a code</b></span></button>
+        <div id="have-code-row" style="display:none;">
+          <button type="button" class="key gold i-mail" onclick="iHaveACode()">The code did arrive, let me enter it</button>
+        </div>
+      </div>
+
+      <div id="step-otp" style="display:none;">
+        <button type="button" class="key bare i-left" onclick="goBack()">Back</button>
+        <h2>Verify OTP</h2>
+        <p class="tagline" id="otp-sent-msg">OTP sent to your email</p>
+        <div id="alert-otp" class="alert alert-error" role="alert"></div>
+        <label for="otp-input">Enter 6-digit OTP <span class="req">*</span></label>
+        <input id="otp-input" type="tel" maxlength="6" placeholder="------"
+               oninput="onOtpInput(this)"
+               onkeydown="if(event.key==='Enter') verifyOTP()"
+               autocomplete="one-time-code" inputmode="numeric">
+        <p class="resend">
+          <span id="timer-label"><span class="ic i-clock"></span> Resend in <strong id="timer">10:00</strong></span>
+          <button type="button" id="resend-link" class="text-key" style="display:none;" onclick="resendOTP()">Resend OTP</button>
+        </p>
+        <button type="button" id="btn-verify" class="key solid i-ok" onclick="verifyOTP()">Verify &amp; Login</button>
+      </div>
+
+      <div id="step-setpw" style="display:none;">
+        <h2>Choose a password</h2>
+        <p class="tagline">From now on you can sign in with this instead of waiting for a code.</p>
+        <div id="alert-setpw" class="alert alert-error" role="alert"></div>
+        <label for="newpw-input">New password <span class="req">*</span></label>
+        <div class="box"><span class="ic i-lock"></span>
+          <input id="newpw-input" type="password" placeholder="At least 8 characters" autocomplete="new-password"></div>
+        <label for="newpw2-input">Type it again <span class="req">*</span></label>
+        <div class="box"><span class="ic i-lock"></span>
+          <input id="newpw2-input" type="password" placeholder="Same password again" autocomplete="new-password"
+                 onkeydown="if(event.key==='Enter') doSetPassword()"></div>
+        <p class="hint">Eight characters or more. Not your name, and nothing anyone would guess.</p>
+        <button type="button" id="btn-setpw" class="key solid i-ok" onclick="doSetPassword()">Save password and continue</button>
+        <div id="setpw-escape" style="display:none;">
+          <button type="button" class="text-key" onclick="goToApp()">Continue without setting one</button>
+        </div>
+      </div>
+
+    </div>
+    <p class="footer">This portal is for authorized Educate Girls team members only. All data is confidential.<br>Version 1.26 &middot; 27 Dec 2026</p>
+  </div>
+
+<script>
+<!-- @include js/01_signin.js -->
+</script>
+<!-- The drawing has a script of its own, so that nothing in it can ever stop a sign in -->
+<script>
+<!-- @include ../shared/scene.js -->
+</script>
+</body>
+</html>
